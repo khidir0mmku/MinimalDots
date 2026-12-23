@@ -52,7 +52,24 @@ Built to stay out of your way while looking sharp out of the box, **MinimalDots*
 
 ## 3. Quick Start
 
-Get up and running on Arch Linux in three steps:
+> [!IMPORTANT]
+> It is **strongly recommended** to run **[ArchSetup](https://github.com/khidir0mmku/ArchSetup)** by default on a fresh Arch Linux install:
+
+```bash
+git clone https://github.com/khidir0mmku/ArchSetup.git
+cd ArchSetup
+chmod +x setup.sh modules/*.sh
+
+# Interactive menu (choose one number, multiple like '1 3 4' or '1,3,4', 'a' for all, 'q' to quit)
+./setup.sh
+
+# Run all modules sequentially without the interactive menu
+./setup.sh --all
+```
+
+### Without ArchSetup
+
+If you prefer **not** to use ArchSetup, you can install MinimalDots directly in three steps:
 
 ```bash
 # 1. Clone into the default expected path
