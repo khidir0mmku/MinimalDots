@@ -3,20 +3,28 @@ set -euo pipefail
 
 # MinimalDots — Screenshot utility (grim + slurp + wl-clipboard + satty)
 # Usage:
-#   screenshot.sh               -> Fuzzel menu (Area / Fullscreen / Edit in Satty)
-#   screenshot.sh --area        -> Capture selected region (save + copy)
-#   screenshot.sh --fullscreen  -> Capture fullscreen (save + copy)
-#   screenshot.sh --edit        -> Capture selected region and open in Satty
-#   screenshot.sh --edit-full   -> Capture fullscreen and open in Satty
+#   screenshot.sh                           -> Fuzzel menu (Area / Fullscreen / Delay / Edit in Satty)
+#   screenshot.sh [--delay N] --area        -> Capture selected region (save + copy)
+#   screenshot.sh [--delay N] --fullscreen  -> Capture fullscreen (save + copy)
+#   screenshot.sh [--delay N] --edit        -> Capture selected region and open in Satty
+#   screenshot.sh [--delay N] --edit-full   -> Capture fullscreen and open in Satty
 
 SAVE_DIR="${SCREENSHOT_DIR:-$HOME/Pictures/Screenshots}"
 mkdir -p "$SAVE_DIR"
 
+DELAY=0
+ACTION=""
+
 notify() {
   local urgency="$1"
   local msg="$2"
+  local timeout="${3:-}"
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send -u "$urgency" "Screenshot" "$msg" 2>/dev/null || true
+    if [[ -n "$timeout" ]]; then
+      notify-send -u "$urgency" -t "$timeout" "Screenshot" "$msg" 2>/dev/null || true
+    else
+      notify-send -u "$urgency" "Screenshot" "$msg" 2>/dev/null || true
+    fi
   fi
 }
 
@@ -29,6 +37,16 @@ require_cmd() {
   fi
 }
 
+wait_delay() {
+  local sec="${1:-0}"
+  if [[ "$sec" =~ ^[0-9]+([.][0-9]+)?$ ]] && awk -v s="$sec" 'BEGIN { exit !(s > 0) }'; then
+    if command -v notify-send >/dev/null 2>&1 && awk -v s="$sec" 'BEGIN { exit !(s >= 2) }'; then
+      notify low "Taking screenshot in ${sec}s..." 1200
+    fi
+    sleep "$sec"
+  fi
+}
+
 capture_save_copy() {
   local mode="$1"
   local out="$SAVE_DIR/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
@@ -38,8 +56,10 @@ capture_save_copy() {
     local geom
     geom="$(slurp 2>/dev/null || true)"
     [[ -z "$geom" ]] && exit 0
+    wait_delay "$DELAY"
     grim -g "$geom" "$out"
   else
+    wait_delay "$DELAY"
     grim "$out"
   fi
 
@@ -66,36 +86,65 @@ capture_satty() {
     local geom
     geom="$(slurp 2>/dev/null || true)"
     [[ -z "$geom" ]] && exit 0
+    wait_delay "$DELAY"
     grim -g "$geom" - | satty -f - --output-filename "$out"
   else
+    wait_delay "$DELAY"
     grim - | satty -f - --output-filename "$out"
   fi
 }
 
 require_cmd grim grim
 
-case "${1:-}" in
-  --area)
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--delay)
+      if [[ -z "${2:-}" || ! "${2:-}" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+        echo "Error: --delay requires a non-negative number of seconds." >&2
+        exit 1
+      fi
+      DELAY="$2"
+      shift 2
+      ;;
+    --area)
+      ACTION="area"
+      shift
+      ;;
+    --fullscreen|--full)
+      ACTION="full"
+      shift
+      ;;
+    --edit)
+      ACTION="edit"
+      shift
+      ;;
+    --edit-full)
+      ACTION="edit-full"
+      shift
+      ;;
+    *)
+      echo "Usage: screenshot.sh [--delay N] [--area | --fullscreen | --edit | --edit-full]" >&2
+      exit 1
+      ;;
+  esac
+done
+
+case "$ACTION" in
+  area)
     capture_save_copy area
     exit 0
     ;;
-  --fullscreen|--full)
+  full)
     capture_save_copy full
     exit 0
     ;;
-  --edit)
+  edit)
     capture_satty area
     exit 0
     ;;
-  --edit-full)
+  edit-full)
     capture_satty full
     exit 0
-    ;;
-  "")
-    ;;
-  *)
-    echo "Usage: screenshot.sh [--area | --fullscreen | --edit | --edit-full]" >&2
-    exit 1
     ;;
 esac
 
@@ -107,6 +156,8 @@ fi
 options=(
   "󰩭  Area (Save & Copy)"
   "󰹑  Fullscreen (Save & Copy)"
+  "󰔟  Fullscreen (3s Delay)"
+  "󰔟  Fullscreen (5s Delay)"
   "󰏫  Area (Edit in Satty)"
   "󰹑  Fullscreen (Edit in Satty)"
 )
@@ -115,13 +166,21 @@ choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Screenshot �
 [[ -z "$choice" ]] && exit 0
 
 # Beri jeda singkat agar menu Fuzzel benar-benar hilang dari layar sebelum grim mengambil gambar
-sleep 0.2
+sleep 0.4
 
 case "$choice" in
   "󰩭  Area (Save & Copy)")
     capture_save_copy area
     ;;
   "󰹑  Fullscreen (Save & Copy)")
+    capture_save_copy full
+    ;;
+  "󰔟  Fullscreen (3s Delay)")
+    DELAY=3
+    capture_save_copy full
+    ;;
+  "󰔟  Fullscreen (5s Delay)")
+    DELAY=5
     capture_save_copy full
     ;;
   "󰏫  Area (Edit in Satty)")
