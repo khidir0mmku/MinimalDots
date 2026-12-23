@@ -3,12 +3,65 @@ set -euo pipefail
 
 # ==============================================================================
 # MinimalDots — Updater
-# Pulls the latest changes from Git, refreshes symlinks & script permissions,
-# and optionally reloads Hyprland, Quickshell, and Hypridle.
+# Pulls the latest changes from Git while preserving your personal settings
+# and wallpaper-generated theme colors, then refreshes symlinks & reloads apps.
 # ==============================================================================
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$REPO_DIR"
+
+# Files changed automatically at runtime (Settings GUI & Matugen colors).
+# These are always preserved across updates so user preferences aren't lost.
+USER_FILES=(
+  ".config/quickshell/minimaldots/settings.json"
+  ".config/quickshell/minimaldots/Theme.qml"
+  ".config/fuzzel/colors.ini"
+  ".config/kitty/colors.conf"
+  ".config/fish/colors.fish"
+  ".config/starship.toml"
+  ".config/fastfetch/config.jsonc"
+  ".config/hypr/hyprlock-colors.conf"
+)
+
+BACKUP_DIR="$(mktemp -d)"
+STASH_CREATED=false
+HAS_OTHER_CHANGES=false
+
+cleanup() {
+  rm -rf "$BACKUP_DIR"
+}
+trap cleanup EXIT
+
+is_user_file() {
+  local target="$1"
+  local f
+  for f in "${USER_FILES[@]}"; do
+    if [[ "$target" == "$f" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+backup_user_files() {
+  local f
+  for f in "${USER_FILES[@]}"; do
+    if [[ -f "$f" ]]; then
+      mkdir -p "$BACKUP_DIR/$(dirname "$f")"
+      cp -p "$f" "$BACKUP_DIR/$f"
+    fi
+  done
+}
+
+restore_user_files() {
+  local f
+  for f in "${USER_FILES[@]}"; do
+    if [[ -f "$BACKUP_DIR/$f" ]]; then
+      mkdir -p "$(dirname "$f")"
+      cp -p "$BACKUP_DIR/$f" "$f"
+    fi
+  done
+}
 
 echo "==> MinimalDots: Updating"
 echo "    Directory: $REPO_DIR"
@@ -19,14 +72,51 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 1
 fi
 
+# 1. Back up user settings & generated color files
+backup_user_files
+
+# 2. If the repo has local changes, stash them temporarily so git pull works smoothly
 if [[ -n "$(git status --porcelain)" ]]; then
-  echo "Warning: You have uncommitted local changes."
-  echo "Please commit or stash them before updating, or run 'git status' to inspect."
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    path="${line:3}"
+    # Handle renames ("old -> new")
+    path="${path##* -> }"
+    if ! is_user_file "$path"; then
+      HAS_OTHER_CHANGES=true
+      break
+    fi
+  done < <(git status --porcelain)
+
+  echo "==> Saving your settings and local changes temporarily..."
+  git stash push -u -q -m "minimaldots-update-backup-$(date +%Y%m%d-%H%M%S)"
+  STASH_CREATED=true
+fi
+
+# 3. Pull the latest updates (restore stash cleanly if pull fails)
+echo "==> Pulling latest changes..."
+if ! git pull --ff-only; then
+  echo ""
+  echo "Error: Could not pull updates (check your internet connection or branch state)." >&2
+  if [[ "$STASH_CREATED" == true ]]; then
+    git stash pop -q || true
+  fi
+  restore_user_files
   exit 1
 fi
 
-echo "==> Pulling latest changes..."
-git pull --ff-only
+# 4. Always restore user settings & theme color files
+restore_user_files
+
+if [[ "$STASH_CREATED" == true ]]; then
+  if [[ "$HAS_OTHER_CHANGES" == true ]]; then
+    echo "  [INFO] Your other local edits were safely backed up (run 'git stash list' to view)."
+  else
+    # Only runtime user files were dirty and they are already restored from backup
+    git stash drop -q >/dev/null 2>&1 || true
+  fi
+  echo "  [OK]   Your settings and theme colors were preserved."
+fi
 
 echo ""
 if [[ -f "$REPO_DIR/install.sh" ]]; then

@@ -83,7 +83,7 @@ Whenever new commits land on `origin/main`, an **update icon (`󰚰`)** appears 
 ./update.sh
 ```
 
-`update.sh` checks that your git working tree is clean, runs `git pull --ff-only`, refreshes symlinks and permissions via `install.sh --links-only`, and reloads Hyprland, Quickshell, and Hypridle.
+`update.sh` automatically preserves your personal settings and Matugen theme colors (and backs up any other local edits to `git stash`), runs `git pull --ff-only`, refreshes symlinks and permissions via `install.sh --links-only`, and reloads Hyprland, Quickshell, and Hypridle.
 
 ---
 
@@ -384,7 +384,7 @@ minimaldots/
 - **Bundled Plugin Root**: Plugins live inside `.config/quickshell/minimaldots/plugins/` so Quickshell's `qmlscanner` resolves imports cleanly inside the config root.
 - **Installer & Updater Safety**:
   - `install.sh` resolves its own path dynamically (`BASH_SOURCE[0]`), backs up existing non-symlink configs to `*.bak`, and supports `--skip-deps` and `--links-only`.
-  - `update.sh` aborts if there are uncommitted changes (`git status --porcelain`), updates with `git pull --ff-only`, refreshes symlinks, and cleanly restarts Quickshell and Hypridle with `nohup setsid`.
+  - `update.sh` backs up runtime user files (`settings.json`, `Theme.qml`, and Matugen-generated colors), auto-stashes any local changes before running `git pull --ff-only`, restores user files afterward (dropping the temporary stash if only runtime files changed, or keeping it safely if other files were edited), refreshes symlinks, and cleanly restarts Quickshell and Hypridle with `nohup setsid`.
 
 ---
 
@@ -394,8 +394,8 @@ minimaldots/
   Keep all plugins inside `.config/quickshell/minimaldots/plugins/`.
 - **Quickshell warns about Qt version mismatch after a system upgrade**  
   Rebuild the `quickshell` package (e.g., `paru -S --rebuild quickshell`).
-- **Update fails because of uncommitted changes**  
-  Run `git status`, then commit or `git stash` your local edits before running `./update.sh`.
+- **Need to recover custom edits after an update**  
+  If you manually edited non-runtime files, `update.sh` saved them safely. Run `git stash list` to see the backup and `git stash show -p` to inspect it.
 - **Validate scripts and plugin tests**
   ```bash
   bash -n install.sh update.sh install-deps.sh .config/minimaldots/scripts/*.sh
