@@ -114,6 +114,9 @@ options=(
 choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Screenshot ❯ " --lines "${#options[@]}" --width 34 || true)"
 [[ -z "$choice" ]] && exit 0
 
+# Beri jeda singkat agar menu Fuzzel benar-benar hilang dari layar sebelum grim mengambil gambar
+sleep 0.2
+
 case "$choice" in
   "󰩭  Area (Save & Copy)")
     capture_save_copy area
