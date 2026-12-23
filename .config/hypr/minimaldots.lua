@@ -1,0 +1,196 @@
+-- ==========================================
+-- MinimalDots Overrides (Hyprland 0.57.2 Lua)
+-- ==========================================
+
+-- 1. Autostart Quickshell (MinimalDots bar), awww-daemon (wallpaper), & daemon dasar
+hl.on("hyprland.start", function()
+  hl.exec_cmd("qs -p ~/.config/quickshell/minimaldots")
+  hl.exec_cmd([[sh -c 'awww-daemon & sleep 0.5; wp=$(cat ~/.local/state/minimaldots/current-wallpaper 2>/dev/null); [ -f "$wp" ] && awww img "$wp" --transition-type none']])
+  hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
+  hl.exec_cmd("uwsm app -- wl-paste --type image --watch cliphist store")
+  hl.exec_cmd("uwsm app -- hypridle")
+  hl.exec_cmd([[sh -c 'systemctl --user import-environment $(env | cut -d= -f1)']])
+  hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+end)
+
+-- 2. Keybinds (Fuzzel, Nautilus, Window, Toggle Bar)
+pcall(hl.unbind, "SUPER + A")
+hl.bind("SUPER + A", hl.dsp.exec_cmd("fuzzel"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("fuzzel"))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("nautilus"))
+pcall(hl.unbind, "SUPER + T")
+hl.bind("SUPER + T", hl.dsp.exec_cmd("kitty"))
+pcall(hl.unbind, "SUPER + Q")
+hl.bind("SUPER + Q", hl.dsp.window.close())
+pcall(hl.unbind, "SUPER + W")
+hl.bind("SUPER + W", function()
+  local win = hl.get_active_window()
+  if not win then
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    return
+  end
+  if win[1] then win = win[1] end
+
+  local was_floating = win.floating
+  hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+  if was_floating then return end
+
+  local mon = win.monitor or hl.get_active_monitor()
+  if not mon then return end
+
+  local scale = (mon.scale and mon.scale > 0) and mon.scale or 1.0
+  local mw, mh = mon.width or 1920, mon.height or 1080
+  local t = mon.transform or 0
+  if t == 1 or t == 3 or t == 5 or t == 7 then
+    mw, mh = mh, mw
+  end
+
+  local logical_w = mw / scale
+  local logical_h = mh / scale
+  local res = mon.reserved or {}
+  local res_l = res[1] or res.left or 0
+  local res_t = res[2] or res.top or 0
+  local res_r = res[3] or res.right or 0
+  local res_b = res[4] or res.bottom or 0
+
+  local work_w = math.max(400, logical_w - res_l - res_r)
+  local work_h = math.max(300, logical_h - res_t - res_b)
+
+  local max_w = math.floor(work_w * 0.80)
+  local max_h = math.floor(work_h * 0.80)
+
+  local cur = hl.get_active_window()
+  if cur and cur[1] then cur = cur[1] end
+  if not cur then cur = win end
+
+  local cur_w = (cur.size and (cur.size[1] or cur.size.x)) or 0
+  local cur_h = (cur.size and (cur.size[2] or cur.size.y)) or 0
+
+  if cur_w <= 0 or cur_h <= 0 or cur_w > max_w or cur_h > max_h then
+    local target_w = cur_w > 0 and math.min(cur_w, max_w) or max_w
+    local target_h = cur_h > 0 and math.min(cur_h, max_h) or max_h
+    hl.dispatch(hl.dsp.window.resize({ x = target_w, y = target_h, relative = false }))
+  end
+
+  hl.dispatch(hl.dsp.window.center())
+end)
+pcall(hl.unbind, "SUPER + mouse:272")
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+pcall(hl.unbind, "SUPER + S")
+hl.bind("SUPER + S", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/menu.sh"))
+pcall(hl.unbind, "SUPER + slash")
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/shortcuts.sh"))
+pcall(hl.unbind, "SUPER + L")
+hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
+pcall(hl.unbind, "SUPER + V")
+hl.bind("SUPER + V", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/clipboard.sh"))
+pcall(hl.unbind, "SUPER + grave")
+hl.bind("SUPER + grave", hl.dsp.submap("ws_teens"))
+pcall(hl.unbind, "SUPER + SHIFT + grave")
+hl.bind("SUPER + SHIFT + grave", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/workspace-jump.sh"))
+pcall(hl.unbind, "SUPER + SHIFT + asciitilde")
+hl.bind("SUPER + SHIFT + asciitilde", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/workspace-jump.sh"))
+pcall(hl.unbind, "SUPER + CTRL + grave")
+hl.bind("SUPER + CTRL + grave", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/workspace-jump.sh --move"))
+pcall(hl.unbind, "SUPER + SHIFT + B")
+hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/toggle-bar.sh"))
+pcall(hl.unbind, "Print")
+hl.bind("Print", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/screenshot.sh"))
+pcall(hl.unbind, "SHIFT + Print")
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/screen-record.sh"))
+
+-- 2a. Move window ke workspace 1-10 (SUPER + SHIFT + 1-9/0)
+for i, key in ipairs({ "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }) do
+  pcall(hl.unbind, "SUPER + SHIFT + " .. key)
+  hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i, follow = true }))
+end
+
+-- 2b. Submap mode belasan cepat (SUPER + ` lalu 1-9/0 = WS 11-20, + SHIFT untuk pindah window)
+hl.define_submap("ws_teens", function()
+  local keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }
+  for i, key in ipairs(keys) do
+    local ws = 10 + i
+    hl.bind(key, function()
+      hl.dispatch(hl.dsp.focus({ workspace = ws }))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+    hl.bind("SHIFT + " .. key, function()
+      hl.dispatch(hl.dsp.window.move({ workspace = ws, follow = true }))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+  end
+  hl.bind("Escape", hl.dsp.submap("reset"))
+  hl.bind("grave", hl.dsp.submap("reset"))
+end)
+
+
+
+-- 3. Window rule untuk MinimalDots Settings & Script runner (floating di tengah)
+hl.window_rule({ match = { title = "MinimalDots Settings" }, float = true })
+hl.window_rule({ match = { title = "MinimalDots Settings" }, center = true })
+hl.window_rule({ match = { title = "MinimalDots Script" }, float = true })
+hl.window_rule({ match = { title = "MinimalDots Script" }, center = true })
+
+-- 4. Layer rule blur kaca untuk Quickshell & Fuzzel
+hl.layer_rule({ match = { namespace = "quickshell" }, blur = true, ignore_alpha = 0.1 })
+hl.layer_rule({ match = { namespace = "fuzzel" }, blur = true, ignore_alpha = 0 })
+
+-- 5. Decoration blur (lightweight for i5-7200U / 930MX) & smooth fast workspace animations
+hl.curve("smoothOut", {
+  type = "bezier",
+  points = { { 0.22, 1.0 }, { 0.36, 1.0 } },
+})
+
+hl.animation({
+  leaf = "workspaces",
+  enabled = true,
+  speed = 3.2,
+  bezier = "smoothOut",
+  style = "slidefade 15%",
+})
+hl.animation({
+  leaf = "workspacesIn",
+  enabled = true,
+  speed = 3.2,
+  bezier = "smoothOut",
+  style = "slidefade 15%",
+})
+hl.animation({
+  leaf = "workspacesOut",
+  enabled = true,
+  speed = 2.8,
+  bezier = "smoothOut",
+  style = "slidefade 15%",
+})
+
+hl.config({
+  animations = {
+    enabled = true,
+  },
+  misc = {
+    float_force_onscreen = true,
+    new_float_force_onscreen = true,
+  },
+  decoration = {
+    rounding = 10,
+    active_opacity = 0.94,
+    inactive_opacity = 0.88,
+    blur = {
+      enabled = true,
+      size = 5,           -- sebelumnya 10 (jangkauan lebih lembut & rapi)
+      passes = 2,         -- sebelumnya 3 (cukup buat efek kaca tipis & ringan)
+      new_optimizations = true,
+      xray = false,
+      noise = 0.01,       -- tekstur kaca dikurangi biar lebih bersih
+      contrast = 0.95,
+      brightness = 0.95,  -- sedikit lebih terang biar teks tetap jelas
+      ignore_opacity = true,
+    },
+    shadow = {
+      enabled = true,
+      range = 12,
+      render_power = 3,
+      color = "rgba(00000055)",
+    },
+  },
+})

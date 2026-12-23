@@ -1,0 +1,31 @@
+[config]
+reload_apps = false
+
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/quickshell-theme.qml"
+output_path = "~/.config/quickshell/minimaldots/Theme.qml"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
+output_path = "~/.config/fuzzel/colors.ini"
+
+[templates.kitty]
+input_path = "~/.config/matugen/templates/kitty-colors.conf"
+output_path = "~/.config/kitty/colors.conf"
+post_hook = "pkill -USR1 kitty || true"
+
+[templates.fish]
+input_path = "~/.config/matugen/templates/fish-colors.fish"
+output_path = "~/.config/fish/colors.fish"
+
+[templates.starship]
+input_path = "~/.config/matugen/templates/starship.toml"
+output_path = "~/.config/starship.toml"
+
+[templates.fastfetch]
+input_path = "~/.config/matugen/templates/fastfetch-config.jsonc"
+output_path = "~/.config/fastfetch/config.jsonc"
+
+[templates.hyprlock]
+input_path = "~/.config/matugen/templates/hyprlock-colors.conf"
+output_path = "~/.config/hypr/hyprlock-colors.conf"

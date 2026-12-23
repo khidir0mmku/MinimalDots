@@ -1,0 +1,21 @@
+{
+  "barHeight": 24,
+  "barPosition": "top",
+  "floating": false,
+  "hug": false,
+  "showWifi": true,
+  "showWifiLabel": false,
+  "showBluetooth": true,
+  "showBluetoothLabel": false,
+  "showBattery": true,
+  "showBatteryLabel": true,
+  "batteryLowWarning": true,
+  "showClock": true,
+  "showDate": true,
+  "showMusic": true,
+  "showMusicCover": false,
+  "showMusicTime": true,
+  "showMusicControls": true,
+  "musicGlow": true,
+  "showMuslimtify": true
+}

@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ==============================================================================
+# MinimalDots - Dependency Installation Script
+# Matches the "4. Dependencies" section in README.md
+# ==============================================================================
+
+REQUIRED_PKGS=(
+  hyprland
+  quickshell
+  matugen
+  awww
+  fuzzel
+  kitty
+  fish
+  starship
+  ttf-jetbrains-mono-nerd
+  bash
+  python
+  gawk
+  util-linux
+)
+
+RECOMMENDED_PKGS=(
+  fastfetch
+  lsd
+  fzf
+  networkmanager
+  bluez
+  bluez-utils
+  wl-clipboard # provides wl-paste, wl-copy (clipboard & screenshots)
+  cliphist
+  hypridle
+  hyprlock     # screen locker
+  uwsm         # session launcher used in minimaldots.lua autostart
+  grim         # screenshot capture
+  slurp        # region selector for screenshots & screen recording
+  satty        # screenshot annotation editor
+  wf-recorder  # screen recorder
+  pavucontrol
+  nautilus
+  libnotify
+  xdg-utils    # provides xdg-open (plugin panel links)
+  glib2        # provides gsettings
+  libsixel     # provides img2sixel
+)
+
+OPTIONAL_PKGS=(
+  muslimtify   # Muslimtify prayer times Quickshell plugin (AUR)
+  hyprpaper
+  waybar
+)
+
+INCLUDE_RECOMMENDED=true
+INCLUDE_OPTIONAL=false
+NON_INTERACTIVE=false
+DRY_RUN=false
+
+usage() {
+  cat <<'EOF'
+Usage: ./install-deps.sh [OPTIONS]
+
+Options:
+  --required-only   Install required dependencies only (skip recommended packages)
+  --with-optional   Also install optional packages (muslimtify, hyprpaper, waybar)
+  -y, --yes         Non-interactive mode (--noconfirm)
+  --dry-run         Print package lists and commands without installing
+  -h, --help        Show this help message
+
+Notes:
+  Automatic installation supports Arch Linux and Arch-based distros (pacman,
+  plus paru/yay for packages not found in the official repositories).
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --required-only)
+      INCLUDE_RECOMMENDED=false
+      ;;
+    --with-optional)
+      INCLUDE_OPTIONAL=true
+      ;;
+    -y|--yes)
+      NON_INTERACTIVE=true
+      ;;
+    --dry-run)
+      DRY_RUN=true
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Error: Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+echo "==> MinimalDots: Checking & Installing Dependencies"
+
+# Build target package list
+TARGET_PKGS=("${REQUIRED_PKGS[@]}")
+if [[ "$INCLUDE_RECOMMENDED" == true ]]; then
+  TARGET_PKGS+=("${RECOMMENDED_PKGS[@]}")
+fi
+if [[ "$INCLUDE_OPTIONAL" == true ]]; then
+  TARGET_PKGS+=("${OPTIONAL_PKGS[@]}")
+fi
+
+# Check whether running on Arch / Arch-based
+if ! command -v pacman >/dev/null 2>&1; then
+  echo ""
+  echo "Error: 'pacman' was not found."
+  echo "Automatic installation currently supports Arch Linux and derivatives only."
+  echo "Please install the following packages manually using your package manager:"
+  echo ""
+  echo "  Required    : ${REQUIRED_PKGS[*]}"
+  echo "  Recommended : ${RECOMMENDED_PKGS[*]}"
+  echo "  Optional    : ${OPTIONAL_PKGS[*]}"
+  exit 1
+fi
+
+# Detect sudo prefix (empty if already root)
+SUDO=""
+if [[ "${EUID}" -ne 0 ]]; then
+  if command -v sudo >/dev/null 2>&1; then
+    SUDO="sudo"
+  else
+    echo "Error: 'sudo' was not found and the script is not running as root." >&2
+    exit 1
+  fi
+fi
+
+# Detect AUR helper if needed later
+AUR_HELPER=""
+if command -v paru >/dev/null 2>&1; then
+  AUR_HELPER="paru"
+elif command -v yay >/dev/null 2>&1; then
+  AUR_HELPER="yay"
+fi
+
+# Dynamically split official repo vs AUR packages
+REPO_PKGS=()
+AUR_PKGS=()
+
+echo "==> Checking package availability in repositories..."
+for pkg in "${TARGET_PKGS[@]}"; do
+  if pacman -Si "$pkg" >/dev/null 2>&1; then
+    REPO_PKGS+=("$pkg")
+  else
+    AUR_PKGS+=("$pkg")
+  fi
+done
+
+echo ""
+echo "Packages to process:"
+echo "  Official repo (${#REPO_PKGS[@]}): ${REPO_PKGS[*]:-(none)}"
+if [[ "${#AUR_PKGS[@]}" -gt 0 ]]; then
+  echo "  AUR/other (${#AUR_PKGS[@]}): ${AUR_PKGS[*]}"
+fi
+echo ""
+
+PACMAN_FLAGS=(-S --needed)
+if [[ "$NON_INTERACTIVE" == true ]]; then
+  PACMAN_FLAGS+=(--noconfirm)
+fi
+
+if [[ "$DRY_RUN" == true ]]; then
+  echo "[dry-run] Commands that would be executed:"
+  if [[ "${#REPO_PKGS[@]}" -gt 0 ]]; then
+    echo "  ${SUDO:+$SUDO }pacman ${PACMAN_FLAGS[*]} ${REPO_PKGS[*]}"
+  fi
+  if [[ "${#AUR_PKGS[@]}" -gt 0 ]]; then
+    if [[ -n "$AUR_HELPER" ]]; then
+      echo "  $AUR_HELPER ${PACMAN_FLAGS[*]} ${AUR_PKGS[*]}"
+    else
+      echo "  # Install an AUR helper (paru/yay), then:"
+      echo "  # paru/yay ${PACMAN_FLAGS[*]} ${AUR_PKGS[*]}"
+    fi
+  fi
+  exit 0
+fi
+
+# Install packages from official repositories
+if [[ "${#REPO_PKGS[@]}" -gt 0 ]]; then
+  echo "==> Installing packages from official repositories..."
+  ${SUDO} pacman "${PACMAN_FLAGS[@]}" "${REPO_PKGS[@]}"
+fi
+
+# Install packages outside official repositories via an AUR helper
+if [[ "${#AUR_PKGS[@]}" -gt 0 ]]; then
+  echo ""
+  echo "==> Handling packages outside official repositories: ${AUR_PKGS[*]}"
+  if [[ -z "$AUR_HELPER" ]]; then
+    echo "Warning: No AUR helper (paru/yay) found."
+    if [[ "$NON_INTERACTIVE" == true ]]; then
+      echo "Skipping AUR installation in non-interactive mode."
+      echo "Please install the following packages manually: ${AUR_PKGS[*]}"
+    else
+      read -r -p "Would you like to install 'yay-bin' from the AUR now? [y/N]: " ans
+      if [[ "$ans" =~ ^[Yy]$ ]]; then
+        if [[ "${EUID}" -eq 0 ]]; then
+          echo "Error: Do not build AUR packages as root. Run as a regular user." >&2
+          exit 1
+        fi
+        ${SUDO} pacman -S --needed base-devel git
+        tmp_dir="$(mktemp -d)"
+        trap 'rm -rf "$tmp_dir"' EXIT
+        git clone https://aur.archlinux.org/yay-bin.git "$tmp_dir/yay-bin"
+        (cd "$tmp_dir/yay-bin" && makepkg -si)
+        AUR_HELPER="yay"
+      else
+        echo "Skipping AUR installation. Please install manually: ${AUR_PKGS[*]}"
+      fi
+    fi
+  fi
+
+  if [[ -n "$AUR_HELPER" ]]; then
+    if [[ "${EUID}" -eq 0 ]]; then
+      echo "Warning: '$AUR_HELPER' should not be run as root."
+      echo "Run as a regular user: $AUR_HELPER ${PACMAN_FLAGS[*]} ${AUR_PKGS[*]}"
+    else
+      echo "==> Installing AUR packages using $AUR_HELPER..."
+      "$AUR_HELPER" "${PACMAN_FLAGS[@]}" "${AUR_PKGS[@]}"
+    fi
+  fi
+fi
+
+echo ""
+echo "==> Done! All selected MinimalDots dependencies have been processed."
+echo ""
+echo "Next steps:"
+echo "  1. Symlink the config directories into ~/.config/ (see section 5 in README.md)"
+echo "  2. Make sure scripts are executable:"
+echo "     chmod +x .config/minimaldots/scripts/*.sh .config/quickshell/minimaldots/plugins/muslimtify/scripts/*.sh"
+echo "  3. If using NetworkManager / Bluetooth, enable their services:"
+echo "     sudo systemctl enable --now NetworkManager"
+echo "     sudo systemctl enable --now bluetooth"
+echo "  4. If using the Muslimtify plugin, enable its daemon:"
+echo "     muslimtify daemon install && muslimtify daemon status"
+echo "  5. Reload Hyprland & Quickshell:"
+echo "     hyprctl reload && pkill -x qs; qs -p ~/.config/quickshell/minimaldots &"

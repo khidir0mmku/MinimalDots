@@ -1,0 +1,14 @@
+# OS / Editor files
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Temporary / backup files
+*.bak
+*.tmp
+*.log
+
+# Local cache / runtime artifacts
+__pycache__/
+node_modules/
