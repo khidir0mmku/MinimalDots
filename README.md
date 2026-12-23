@@ -69,6 +69,7 @@ It features a minimalist frosted-glass aesthetic, a bar that can be placed on th
 - **Wi-Fi icon**: Opens the Fuzzel **Wi-Fi Menu** (`wifi-menu.sh`).
 - **Bluetooth icon**: Opens the Fuzzel **Bluetooth Menu** (`bluetooth-menu.sh`).
 - **Volume icon**: Opens `pavucontrol`.
+- **Update icon (`󰚰`)**: Appears automatically when new commits are available on `origin/main` (checked every 30 minutes); click to run `update.sh` in Kitty.
 - **Settings icon (`󰒓`)**: Opens/closes **MinimalDots Settings**.
 - **Power icon (`󰐥`)**: Opens the Power Menu (**Lock**, **Shutdown**, **Logout**, **Sleep**).
 

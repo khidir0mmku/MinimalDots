@@ -332,6 +332,8 @@ ShellRoot {
                         property string wifiIcon: "󰤮"
                         property string btStatus: "Off"
                         property string btIcon: "󰂲"
+                        property int updateCount: 0
+                        readonly property bool updateAvailable: updateCount > 0
 
                         // Check battery (automatically reads BAT0 / BAT1)
                         Process {
@@ -405,6 +407,26 @@ ShellRoot {
                                     }
                                 }
                             }
+                        }
+
+                        // Check MinimalDots updates from Git remote (every 30 minutes)
+                        Process {
+                            id: updateProc
+                            command: ["sh", "-c", "repo=\"$HOME/dots/minimaldots\"; [ -d \"$repo/.git\" ] || { echo 0; exit 0; }; git -C \"$repo\" fetch --quiet origin main 2>/dev/null || { echo 0; exit 0; }; git -C \"$repo\" rev-list --count HEAD..origin/main 2>/dev/null || echo 0"]
+                            stdout: SplitParser {
+                                onRead: data => {
+                                    let count = parseInt(data.trim());
+                                    rightBar.updateCount = isNaN(count) ? 0 : count;
+                                }
+                            }
+                        }
+
+                        Timer {
+                            interval: 1800000
+                            running: true
+                            repeat: true
+                            triggeredOnStart: true
+                            onTriggered: updateProc.running = true
                         }
 
                         // Refresh every 5 seconds (lightweight on i5-7200U)
@@ -527,6 +549,31 @@ ShellRoot {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: Quickshell.execDetached(["pavucontrol"])
+                            }
+                        }
+
+                        // Update indicator (visible only when upstream commits are available)
+                        Text {
+                            visible: rightBar.updateAvailable
+                            Layout.alignment: Qt.AlignCenter
+                            text: "󰚰"
+                            color: Theme.primary
+                            font.family: Theme.font
+                            font.pixelSize: 14
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    Quickshell.execDetached([
+                                        "kitty", "--title", "MinimalDots Script",
+                                        "-o", "remember_window_size=no",
+                                        "-o", "initial_window_width=1000",
+                                        "-o", "initial_window_height=620",
+                                        "-e", "bash", "-c",
+                                        "bash \"$HOME/dots/minimaldots/update.sh\"; status=$?; echo; read -r -p 'Done (exit '$status'). Press Enter to close...' _"
+                                    ]);
+                                }
                             }
                         }
 
