@@ -47,7 +47,7 @@ It features a minimalist frosted-glass aesthetic, a bar that can be placed on th
 | `SUPER + Q` | Close active window |
 | `SUPER + W` | Toggle *floating* mode on active window (auto-sized & centered) |
 | `SUPER + Left Click (drag)` | Move window |
-| `SUPER + S` | Open **MinimalDots Scripts Menu** (Screenshot, Screen Recorder, Wallpaper Picker, Dark/Light Mode, Workspace Jump, Clipboard, Wi-Fi Menu, Bluetooth Menu, Install Dependencies, Keyboard Shortcuts, Power Menu) |
+| `SUPER + S` | Open **MinimalDots Scripts Menu** (Screenshot, Screen Recorder, Wallpaper Picker, Dark/Light Mode, Workspace Jump, Clipboard, Wi-Fi Menu, Bluetooth Menu, Install Dependencies, Install MinimalDots, Update MinimalDots, Keyboard Shortcuts, Power Menu) |
 | `SUPER + /` | Open searchable **Keyboard Shortcuts** cheat sheet (Fuzzel) |
 | `SUPER + L` | Lock screen (**Hyprlock**) |
 | `SUPER + V` | Open **Clipboard History** menu (**Fuzzel** + `cliphist`) |
@@ -155,6 +155,25 @@ Useful flags:
 
 ## 5. Installation & Setup
 
+### Quick Install (One Command)
+
+```bash
+chmod +x ./install.sh
+./install.sh
+```
+
+`install.sh` optionally runs `install-deps.sh`, backs up any existing non-symlink configs to `*.bak`, symlinks everything into `~/.config/`, and marks all scripts executable. Use `./install.sh --skip-deps` to skip dependency installation.
+
+### Updating MinimalDots
+
+```bash
+./update.sh
+```
+
+`update.sh` runs `git pull --ff-only`, refreshes symlinks and script permissions, and reloads Hyprland, Quickshell, and Hypridle.
+
+### Manual Setup (Optional)
+
 1. **Clone/place the repo** at `~/dots/minimaldots` (default paths in scripts and `minimaldots.lua` reference this location).
 2. **Symlink configs into `~/.config/`**:
 
@@ -207,7 +226,9 @@ Useful flags:
 
 ```text
 minimaldots/
+├── install.sh
 ├── install-deps.sh
+├── update.sh
 ├── README.md
 └── .config/
     ├── fastfetch/config.jsonc

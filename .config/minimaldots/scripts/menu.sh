@@ -16,6 +16,8 @@ MENU_ITEMS=(
   "󰤨  Wi-Fi Menu|wifi-menu.sh|direct"
   "󰂯  Bluetooth Menu|bluetooth-menu.sh|direct"
   "󰏗  Install Dependencies|../../../install-deps.sh|tty-hold"
+  "󰚰  Install MinimalDots|../../../install.sh|tty-hold"
+  "󰑓  Update MinimalDots|../../../update.sh|tty-hold"
   "󰌌  Keyboard Shortcuts|shortcuts.sh|direct"
   "󰐥  Power Menu|power-menu.sh|direct"
 )
