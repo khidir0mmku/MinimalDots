@@ -19,28 +19,19 @@ Built to stay out of your way while looking sharp out of the box, **MinimalDots*
 
 ## 1. Showcase
 
-> Drop your screenshots into [`asset/`](asset/README.md) using the filenames below and they will appear here automatically.
-
 | Dark Mode (Wallpaper-Synced) | Light Mode (Wallpaper-Synced) |
 | :---: | :---: |
 | ![Dark Mode](asset/theme-dark.png) | ![Light Mode](asset/theme-light.png) |
 
-| Floating vs. Docked Bar | Vertical Bar (Left / Right) |
+| Vertical Bar (Left / Right) | Screen Hug Frame |
 | :---: | :---: |
-| ![Floating vs Docked Bar](asset/bar-floating-docked.png) | ![Vertical Bar](asset/bar-vertical.png) |
+| ![Vertical Bar](asset/bar-vertical.png) | ![Screen Hug Frame](asset/screen-hug-notch.png) |
 
-| Screen Hug & Notification Notch | Settings GUI |
+| Settings GUI | Muslimtify Prayer Times |
 | :---: | :---: |
-| ![Screen Hug and Notification Notch](asset/screen-hug-notch.png) | ![Settings GUI](asset/settings-gui.png) |
+| ![Settings GUI](asset/settings-gui.png) | ![Muslimtify Panel](asset/muslimtify.png) |
 
-| Muslimtify Prayer Times | Fuzzel Menus & Wallpaper Picker |
-| :---: | :---: |
-| ![Muslimtify Panel](asset/muslimtify.png) | ![Fuzzel Menus](asset/menus.png) |
-
-<p align="center">
-  <strong>Hyprlock Lock Screen</strong><br>
-  <img src="asset/hyprlock.png" alt="Hyprlock Lock Screen" width="85%">
-</p>
+> More screenshots (`bar-floating-docked.png`, `menus.png`, `hyprlock.png`) are coming soon — see [`asset/README.md`](asset/README.md) for the full list.
 
 ---
 
