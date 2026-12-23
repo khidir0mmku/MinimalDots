@@ -1,0 +1,9 @@
+# Files and directories in the repo root that GNU Stow should not symlink into $HOME
+^/README\.md
+^/install-deps\.sh
+^/install\.sh
+^/update\.sh
+^/LICENSE
+^/asset
+\.git
+\.gitignore

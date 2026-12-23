@@ -12,7 +12,7 @@ Built to stay out of your way while looking sharp out of the box, **MinimalDots*
 
 **Start Here** · [Showcase](#1-showcase) · [Highlights](#2-highlights) · [Quick Start](#3-quick-start) · [Updating](#4-updating)  
 **Daily Life** · [Keybinds](#5-keybinds) · [Bar Controls](#6-bar-controls) · [What's Inside](#7-whats-inside)  
-**Make It Yours** · [Customization](#8-customization) · [Dependencies](#9-dependencies) · [Manual Setup](#10-manual-setup)  
+**Make It Yours** · [Customization](#8-customization) · [Dependencies](#9-dependencies) · [Manual Setup](#10-manual-setup-gnu-stow)  
 **Under the Hood** · [Directory Structure](#11-directory-structure) · [Architecture & Internals](#12-architecture--internals) · [Troubleshooting](#13-troubleshooting) · [Credits & License](#14-credits--license)
 
 ---
@@ -276,30 +276,43 @@ chmod +x ./install-deps.sh
 
 </details>
 
+### Estimated Disk Usage
+
+> **Total (MinimalDots + dependencies):** ~**1.0–1.5 GB** installed (~**255–415 MB** download) on Arch Linux (`x86_64`). The dotfiles repo itself is only **~3 MB** (`.config/` is < 1 MB).
+
+| Layer | Approx. Download | Approx. Installed | Notes |
+| :--- | :--- | :--- | :--- |
+| **MinimalDots dotfiles** | ~3 MB | ~3 MB | Full repo incl. `asset/` & `.git/` (`.config/` itself is < 1 MB) |
+| **Required packages** (+ `stow`) | ~150–250 MB | ~700–900 MB | Largest: `ttf-jetbrains-mono-nerd` (~232 MB), Qt6 for `quickshell` (~210+ MB), `kitty` (~82 MB), `hyprland` (~65 MB), `fish` (~19 MB), `matugen` (~11 MB), `stow` (~0.6 MB) |
+| **Recommended packages** | ~100–150 MB | ~300–500 MB | Largest: `nautilus` + GTK4/Libadwaita deps, `networkmanager`, `bluez`, `pavucontrol`, screenshot/recording tools |
+| **Optional packages** | ~5–15 MB | ~10–30 MB | `muslimtify` (AUR), `hyprpaper`, `waybar` |
+| **Total (MinimalDots + deps)** | **~255–415 MB** | **~1.0–1.5 GB** | Less if Qt6/GTK4/Python are already installed |
+
+*<sub>Info: On a completely fresh Arch Linux install (kernel + `base` + firmware), the full system plus MinimalDots totals roughly **~2.5–4.5 GB** (recommended free disk space: **≥ 10–15 GB** for pacman cache & user apps).</sub>*
+
 ---
 
-## 10. Manual Setup
+## 10. Manual Setup (GNU Stow)
 
-If you prefer linking everything yourself instead of using `install.sh`:
+> **Prerequisite:** Make sure **GNU Stow** is installed (`sudo pacman -S --needed stow`), or already taken care of via **[ArchSetup](https://github.com/khidir0mmku/ArchSetup)**.
 
 1. **Place the repo** at `~/dots/minimaldots` (default paths in scripts and `minimaldots.lua` reference this location).
-2. **Symlink configs into `~/.config/`**:
+2. **Symlink configs into `$HOME` with GNU Stow**:
 
    ```bash
-   ln -sfn ~/dots/minimaldots/.config/quickshell/minimaldots ~/.config/quickshell/minimaldots
-   ln -sfn ~/dots/minimaldots/.config/matugen ~/.config/matugen
-   ln -sfn ~/dots/minimaldots/.config/fuzzel ~/.config/fuzzel
-   ln -sfn ~/dots/minimaldots/.config/kitty ~/.config/kitty
-   ln -sfn ~/dots/minimaldots/.config/fish ~/.config/fish
-   ln -sfn ~/dots/minimaldots/.config/starship.toml ~/.config/starship.toml
-   ln -sfn ~/dots/minimaldots/.config/fastfetch ~/.config/fastfetch
-   ln -sfn ~/dots/minimaldots/.config/hypr/minimaldots.lua ~/.config/hypr/minimaldots.lua
-   ln -sfn ~/dots/minimaldots/.config/hypr/hyprlock.conf ~/.config/hypr/hyprlock.conf
-   ln -sfn ~/dots/minimaldots/.config/hypr/hyprlock-colors.conf ~/.config/hypr/hyprlock-colors.conf
-   ln -sfn ~/dots/minimaldots/.config/hypr/hypridle.conf ~/.config/hypr/hypridle.conf
+   # Dry-run (simulate without changing anything)
+   cd ~/dots && stow -n -v minimaldots
+
+   # Install symlinks into $HOME (~/.config/...)
+   cd ~/dots && stow -v minimaldots
+
+   # Uninstall symlinks (if needed later)
+   cd ~/dots && stow -D minimaldots
    ```
 
-   *(Make sure `~/.config/hypr/hyprland.lua` calls `load_override("hypr.minimaldots")`.)*
+   Root-level files (`README.md`, `install-deps.sh`, `install.sh`, `update.sh`, `LICENSE`, `asset/`, `.git`, `.gitignore`) are excluded automatically via [`.stow-local-ignore`](.stow-local-ignore).
+
+   *(If Stow reports a conflict with an existing file such as `~/.config/hypr/hyprland.lua`, back up or move the existing file first. Also make sure `~/.config/hypr/hyprland.lua` calls `load_override("hypr.minimaldots")`.)*
 
 3. **Mark scripts executable**:
 
@@ -337,6 +350,7 @@ If you prefer linking everything yourself instead of using `install.sh`:
 minimaldots/
 ├── asset/
 │   └── README.md
+├── .stow-local-ignore
 ├── install.sh
 ├── install-deps.sh
 ├── update.sh
