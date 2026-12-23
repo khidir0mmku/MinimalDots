@@ -11,6 +11,11 @@ import "plugins/muslimtify" as Muslimtify
 ShellRoot {
     Settings {
         id: settingsWindow
+        onAboutRequested: aboutWindow.isOpen = true
+    }
+
+    About {
+        id: aboutWindow
     }
 
     NotifCenter {

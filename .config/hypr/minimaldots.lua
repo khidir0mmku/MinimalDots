@@ -128,6 +128,8 @@ end)
 -- 3. Window rule untuk MinimalDots Settings & Script runner (floating di tengah)
 hl.window_rule({ match = { title = "MinimalDots Settings" }, float = true })
 hl.window_rule({ match = { title = "MinimalDots Settings" }, center = true })
+hl.window_rule({ match = { title = "MinimalDots About" }, float = true })
+hl.window_rule({ match = { title = "MinimalDots About" }, center = true })
 hl.window_rule({ match = { title = "MinimalDots Script" }, float = true })
 hl.window_rule({ match = { title = "MinimalDots Script" }, center = true })
 

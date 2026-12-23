@@ -5,6 +5,7 @@ import QtQuick.Layouts
 FloatingWindow {
     id: win
     property bool isOpen: false
+    signal aboutRequested()
     title: "MinimalDots Settings"
     width: 420
     height: 540
@@ -749,6 +750,40 @@ FloatingWindow {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: Quickshell.execDetached(["hyprctl", "reload"])
                                 }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 30
+                            radius: 6
+                            color: aboutBtnArea.containsMouse ? Theme.primary : Theme.surface
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: 6
+
+                                Text {
+                                    text: "󰋽"
+                                    color: aboutBtnArea.containsMouse ? Theme.bg : Theme.primary
+                                    font.family: Theme.font
+                                    font.pixelSize: 12
+                                }
+
+                                Text {
+                                    text: "About MinimalDots"
+                                    color: aboutBtnArea.containsMouse ? Theme.bg : Theme.fg
+                                    font.family: Theme.font
+                                    font.pixelSize: 11
+                                }
+                            }
+
+                            MouseArea {
+                                id: aboutBtnArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: win.aboutRequested()
                             }
                         }
                     }
