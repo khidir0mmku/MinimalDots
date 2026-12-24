@@ -481,7 +481,7 @@ ShellRoot {
                             onTriggered: updateProc.running = true
                         }
 
-                        // Refresh every 5 seconds (lightweight on i5-7200U)
+                        // Refresh every 5 seconds (lightweight)
                         Timer {
                             interval: 5000
                             running: true

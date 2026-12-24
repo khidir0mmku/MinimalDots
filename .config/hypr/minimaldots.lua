@@ -167,7 +167,7 @@ hl.layer_rule({ match = { namespace = "quickshell" }, blur = true, ignore_alpha 
 hl.layer_rule({ match = { namespace = "fuzzel" }, blur = true, ignore_alpha = 0, no_anim = true })
 hl.layer_rule({ match = { namespace = "fuzzel-screenshot" }, blur = true, ignore_alpha = 0, no_anim = true })
 
--- 5. Decoration blur (lightweight for i5-7200U / 930MX) & smooth fast workspace animations
+-- 5. Decoration blur (lightweight) & smooth fast workspace animations
 hl.curve("smoothOut", {
   type = "bezier",
   points = { { 0.22, 1.0 }, { 0.36, 1.0 } },

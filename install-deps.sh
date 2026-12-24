@@ -55,7 +55,6 @@ RECOMMENDED_PKGS=(
 OPTIONAL_PKGS=(
   muslimtify   # Muslimtify prayer times Quickshell plugin (AUR)
   hyprpaper
-  waybar
 )
 
 INCLUDE_RECOMMENDED=true
@@ -69,7 +68,7 @@ Usage: ./install-deps.sh [OPTIONS]
 
 Options:
   --required-only   Install required dependencies only (skip recommended packages)
-  --with-optional   Also install optional packages (muslimtify, hyprpaper, waybar)
+  --with-optional   Also install optional packages (muslimtify, hyprpaper)
   -y, --yes         Non-interactive mode (--noconfirm)
   --dry-run         Print package lists and commands without installing
   -h, --help        Show this help message
