@@ -168,6 +168,10 @@ hl.animation({
 })
 
 hl.config({
+  general = {
+    gaps_in = 4,          -- jarak antar window (default Hyprland: 5)
+    gaps_out = 8,         -- jarak antara window dan pinggir layar (default Hyprland: 20)
+  },
   animations = {
     enabled = true,
   },

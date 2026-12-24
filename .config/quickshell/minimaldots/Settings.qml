@@ -793,6 +793,47 @@ FloatingWindow {
 
         Rectangle {
             Layout.fillWidth: true
+            implicitHeight: hyprmodCol.implicitHeight + 16
+            radius: 6
+            color: Theme.surface
+
+            ColumnLayout {
+                id: hyprmodCol
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 2
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "Recommended: install Hyprmod"
+                    color: Theme.fg
+                    font.family: Theme.font
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "https://github.com/BlueManCZ/hyprmod"
+                    color: Theme.primary
+                    font.family: Theme.font
+                    font.pixelSize: 10
+                    font.underline: hyprmodLinkArea.containsMouse
+                    elide: Text.ElideRight
+
+                    MouseArea {
+                        id: hyprmodLinkArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/BlueManCZ/hyprmod"])
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
             implicitHeight: 1
             color: Theme.surface
         }
