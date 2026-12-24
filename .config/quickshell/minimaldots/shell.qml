@@ -131,6 +131,7 @@ ShellRoot {
 
                         // Left of dot: right-aligned against the left edge of the center pivot
                         ClockModule {
+                            id: clockHoriz
                             visible: Theme.showClock
                             anchors.right: centerPivotH.left
                             anchors.rightMargin: (centerPivotH.width > 0 || Theme.showDate) ? 8 : 0
@@ -142,6 +143,7 @@ ShellRoot {
 
                         // Right of dot: left-aligned against the right edge of the center pivot
                         DateModule {
+                            id: dateHoriz
                             visible: Theme.showDate
                             anchors.left: centerPivotH.right
                             anchors.leftMargin: (centerPivotH.width > 0 || Theme.showClock) ? 8 : 0
@@ -195,6 +197,7 @@ ShellRoot {
 
                         // Above dot: bottom-aligned against the top edge of the center pivot
                         ClockModule {
+                            id: clockVert
                             visible: Theme.showClock
                             anchors.bottom: centerPivotV.top
                             anchors.bottomMargin: (centerPivotV.height > 0 || Theme.showDate) ? 6 : 0
@@ -205,6 +208,7 @@ ShellRoot {
 
                         // Below dot: top-aligned against the bottom edge of the center pivot
                         DateModule {
+                            id: dateVert
                             visible: Theme.showDate
                             anchors.top: centerPivotV.bottom
                             anchors.topMargin: (centerPivotV.height > 0 || Theme.showClock) ? 6 : 0
@@ -272,12 +276,52 @@ ShellRoot {
 
                     // --- START: Fuzzel button + Dynamic Workspaces + Muslimtify ---
                     GridLayout {
+                        id: startBar
                         Layout.alignment: Qt.AlignCenter
                         flow: Theme.isVertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
                         columnSpacing: Theme.isVertical ? 0 : 6
                         rowSpacing: Theme.isVertical ? 8 : 0
 
+                        readonly property real startMargin: Theme.isVertical ? 10 : 12
+                        readonly property real itemGap: Theme.isVertical ? 8 : 6
+                        readonly property real centerGap: Theme.isVertical ? 10 : 12
+
+                        // Start edge of the center obstacle (or rightBar when center is completely hidden).
+                        // Uses implicitWidth/Height for rightBar to avoid any GridLayout binding loop.
+                        readonly property real centerStartEdge: {
+                            if (notifCenter.active) {
+                                return (Theme.isVertical ? notifHeader.y : notifHeader.x) - centerGap;
+                            }
+                            if (!centerCluster.visible) {
+                                return Theme.isVertical
+                                    ? (barBg.height - startMargin - rightBar.implicitHeight - centerGap)
+                                    : (barBg.width - startMargin - rightBar.implicitWidth - centerGap);
+                            }
+                            if (Theme.isVertical) {
+                                let edge = barBg.height;
+                                if (clockVert.visible) edge = Math.min(edge, clockVert.y);
+                                if (centerPivotV.height > 0) edge = Math.min(edge, centerPivotV.y);
+                                if (dateVert.visible) edge = Math.min(edge, dateVert.y);
+                                return edge - centerGap;
+                            }
+                            let edge = barBg.width;
+                            if (clockHoriz.visible) edge = Math.min(edge, clockHoriz.x);
+                            if (centerPivotH.width > 0) edge = Math.min(edge, centerPivotH.x);
+                            if (dateHoriz.visible) edge = Math.min(edge, dateHoriz.x);
+                            return edge - centerGap;
+                        }
+
+                        readonly property real fixedExtent: startMargin
+                            + (Theme.isVertical ? launcherBtn.implicitHeight : launcherBtn.implicitWidth)
+                            + itemGap
+                            + (muslimtifyWidget.visible
+                                ? ((Theme.isVertical ? muslimtifyWidget.implicitHeight : muslimtifyWidget.implicitWidth) + itemGap)
+                                : 0)
+
+                        readonly property real maxWorkspacesExtent: Math.max(0, centerStartEdge - fixedExtent)
+
                         Rectangle {
+                            id: launcherBtn
                             Layout.alignment: Qt.AlignCenter
                             implicitWidth: 24
                             implicitHeight: 22
@@ -300,11 +344,14 @@ ShellRoot {
                         }
 
                         Workspaces {
+                            visible: startBar.maxWorkspacesExtent >= 18
                             Layout.alignment: Qt.AlignCenter
                             vertical: Theme.isVertical
+                            maxExtent: startBar.maxWorkspacesExtent
                         }
 
                         Muslimtify.Widget {
+                            id: muslimtifyWidget
                             visible: Theme.showMuslimtify
                             Layout.alignment: Qt.AlignCenter
                             service: muslimtifyService
