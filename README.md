@@ -53,7 +53,9 @@ Built to stay out of your way while looking sharp out of the box, **MinimalDots*
 ## 3. Quick Start
 
 > [!IMPORTANT]
-> It is **strongly recommended** to run **[ArchSetup](https://github.com/khidir0mmku/ArchSetup)** by default on a fresh Arch Linux install:
+> On a fresh Arch Linux install, run **[ArchSetup](https://github.com/khidir0mmku/ArchSetup)** first, then install **MinimalDots** right after. Already have Arch Linux configured? Skip Step 1 and go straight to Step 2.
+
+### Step 1 — Run ArchSetup (Recommended on Fresh Arch)
 
 ```bash
 git clone https://github.com/khidir0mmku/ArchSetup.git
@@ -67,9 +69,7 @@ chmod +x setup.sh modules/*.sh
 ./setup.sh --all
 ```
 
-### Without ArchSetup
-
-If you prefer **not** to use ArchSetup, you can install MinimalDots directly in three steps:
+### Step 2 — Install MinimalDots
 
 ```bash
 # 1. Clone into the default expected path
@@ -81,14 +81,16 @@ chmod +x ./install.sh
 ./install.sh
 ```
 
+> **Tip:** Already have dependencies installed? Run `./install.sh --skip-deps` (or `--links-only` to just migrate/restow symlinks and refresh script permissions, or `--dry-run` to preview).
+
+### Step 3 — Reload Hyprland & Quickshell
+
 ```bash
-# 3. Reload Hyprland & launch Quickshell (also make sure hyprland.lua loads load_override("hypr.minimaldots"))
+# Reload Hyprland & launch Quickshell (hyprland.lua loads require("hypr.minimaldots"))
 hyprctl reload
 pkill -x qs || true
 qs -p ~/.config/quickshell/minimaldots &
 ```
-
-> **Tip:** Already have dependencies installed? Run `./install.sh --skip-deps` (or `--links-only` to just migrate/restow symlinks and refresh script permissions, or `--dry-run` to preview).
 
 ---
 
@@ -326,7 +328,7 @@ chmod +x ./install-deps.sh
 
    Root-level files (`README.md`, `install-deps.sh`, `install.sh`, `update.sh`, `LICENSE`, `asset/`, `.git`, `.gitignore`) are excluded automatically via [`.stow-local-ignore`](.stow-local-ignore).
 
-   *(If Stow reports a conflict with an existing file such as `~/.config/hypr/hyprland.lua`, back up or move the existing file first. Also make sure `~/.config/hypr/hyprland.lua` calls `load_override("hypr.minimaldots")`.)*
+   *(If Stow reports a conflict with an existing file such as `~/.config/hypr/hyprland.lua`, back up or move the existing file first. Also make sure `~/.config/hypr/hyprland.lua` calls `require("hypr.minimaldots")`.)*
 
 3. **Mark scripts executable**:
 

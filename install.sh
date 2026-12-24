@@ -163,7 +163,7 @@ fi
 echo ""
 echo "==> Done! MinimalDots has been installed with GNU Stow."
 echo "Next steps:"
-echo "  1. Ensure ~/.config/hypr/hyprland.lua loads load_override(\"hypr.minimaldots\")."
+echo "  1. Ensure ~/.config/hypr/hyprland.lua loads require(\"hypr.minimaldots\")."
 echo "  2. Reload Hyprland & Quickshell:"
 echo "     hyprctl reload"
 echo "     pkill -x qs || true; qs -p ~/.config/quickshell/minimaldots &"
