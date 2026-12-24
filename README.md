@@ -407,6 +407,7 @@ minimaldots/
     │       └── waybar-colors.css
     ├── minimaldots/scripts/
     │   ├── bluetooth-menu.sh
+    │   ├── brightness.sh
     │   ├── clipboard.sh
     │   ├── menu.sh
     │   ├── power-menu.sh
@@ -415,6 +416,7 @@ minimaldots/
     │   ├── shortcuts.sh
     │   ├── theme-mode.sh
     │   ├── toggle-bar.sh
+    │   ├── volume.sh
     │   ├── wallpaper-picker.sh
     │   ├── wifi-menu.sh
     │   └── workspace-jump.sh

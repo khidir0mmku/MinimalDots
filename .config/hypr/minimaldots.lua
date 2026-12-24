@@ -130,18 +130,18 @@ local media_flags = { locked = true, repeating = true }
 local lock_only = { locked = true }
 
 pcall(hl.unbind, "XF86AudioRaiseVolume")
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), media_flags)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/volume.sh up"), media_flags)
 pcall(hl.unbind, "XF86AudioLowerVolume")
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), media_flags)
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/volume.sh down"), media_flags)
 pcall(hl.unbind, "XF86AudioMute")
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), lock_only)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/volume.sh mute"), lock_only)
 pcall(hl.unbind, "XF86AudioMicMute")
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), lock_only)
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/volume.sh mic-mute"), lock_only)
 
 pcall(hl.unbind, "XF86MonBrightnessUp")
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), media_flags)
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/brightness.sh up"), media_flags)
 pcall(hl.unbind, "XF86MonBrightnessDown")
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), media_flags)
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/brightness.sh down"), media_flags)
 
 pcall(hl.unbind, "XF86AudioPlay")
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), lock_only)
