@@ -16,6 +16,7 @@ Item {
         return list;
     }
 
+    readonly property real verticalPillWidth: Math.max(24, Theme.barThickness - 6)
     readonly property real contentExtent: root.vertical ? wsLayout.implicitHeight : wsLayout.implicitWidth
     readonly property real clampedExtent: root.maxExtent >= 0
         ? Math.max(0, Math.min(contentExtent, root.maxExtent))
@@ -26,7 +27,7 @@ Item {
         ? wsFlick.contentY < Math.max(0, wsFlick.contentHeight - wsFlick.height) - 1
         : wsFlick.contentX < Math.max(0, wsFlick.contentWidth - wsFlick.width) - 1)
 
-    implicitWidth: root.vertical ? wsLayout.implicitWidth : clampedExtent
+    implicitWidth: root.vertical ? root.verticalPillWidth : clampedExtent
     implicitHeight: root.vertical ? clampedExtent : wsLayout.implicitHeight
     Layout.preferredWidth: implicitWidth
     Layout.preferredHeight: implicitHeight
@@ -106,17 +107,19 @@ Item {
                 delegate: Rectangle {
                     id: pill
                     required property var modelData
+                    readonly property string wsText: String(modelData.id)
+                    readonly property bool isLongVertical: root.vertical && wsText.length >= 4
                     property bool isActive: root.activeWorkspaceId === modelData.id
                     property bool isHovered: mouseArea.containsMouse
 
                     Layout.alignment: Qt.AlignCenter
 
-                    // Menjaga ukuran pas di mode horizontal maupun vertikal
+                    // Strictly cap width in vertical mode so long IDs (e.g. 99999999) never break the bar
                     implicitWidth: root.vertical
-                        ? Math.max(24, wsLabel.implicitWidth + 8)
+                        ? root.verticalPillWidth
                         : Math.max(isActive ? 26 : 18, wsLabel.implicitWidth + (isActive ? 14 : 10))
                     implicitHeight: root.vertical
-                        ? (isActive ? 26 : 20)
+                        ? Math.max(isActive ? 26 : 20, wsLabel.implicitHeight + 6)
                         : 20
                     radius: 6
                     color: isActive ? Theme.primary : (isHovered ? Theme.surface : "transparent")
@@ -128,11 +131,19 @@ Item {
                     Text {
                         id: wsLabel
                         anchors.centerIn: parent
-                        text: String(pill.modelData.id)
+                        width: root.vertical ? Math.max(16, root.verticalPillWidth - 6) : undefined
+                        text: pill.wsText
                         color: pill.isActive ? Theme.bg : (pill.isHovered ? Theme.fg : Theme.muted)
                         font.family: Theme.font
-                        font.pixelSize: 11
+                        font.pixelSize: pill.isLongVertical
+                            ? (Theme.barThickness >= 44 ? 9 : 8)
+                            : (root.vertical && pill.wsText.length === 3 ? 9 : 11)
                         font.bold: pill.isActive
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: root.vertical ? Text.WrapAnywhere : Text.NoWrap
+                        maximumLineCount: root.vertical ? 3 : 1
+                        elide: root.vertical ? Text.ElideRight : Text.ElideNone
+                        lineHeight: 0.95
                     }
 
                     MouseArea {
