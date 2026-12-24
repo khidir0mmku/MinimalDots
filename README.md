@@ -21,9 +21,9 @@
 
 ### Video Showcase
 
-[![MinimalDots Video Showcase](assets/main.png)](assets/showcase.mp4)
+[![MinimalDots Video Showcase](assets/main.png)](https://youtu.be/bQwcTDbEyOE)
 
-> Click the image above to open **[`assets/showcase.mp4`](assets/showcase.mp4)** · [Direct Download / Raw](https://github.com/khidir0mmku/MinimalDots/raw/main/assets/showcase.mp4)  
+> Watch on YouTube: **[youtu.be/bQwcTDbEyOE](https://youtu.be/bQwcTDbEyOE)**  
 > **Music:** Lukrembo - Onion
 
 ### Notification Notch
@@ -382,8 +382,7 @@ minimaldots/
 ├── assets/
 │   ├── Banner.png
 │   ├── main.png
-│   ├── notif.png
-│   └── showcase.mp4
+│   └── notif.png
 ├── .stow-local-ignore
 ├── install.sh
 ├── install-deps.sh
