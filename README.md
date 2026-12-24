@@ -21,13 +21,12 @@
 
 ### Video Showcase
 
-<video src="assets/showcase.mp4" controls muted loop playsinline width="100%">
-  <a href="assets/showcase.mp4">Watch Showcase Video (assets/showcase.mp4)</a>
-</video>
+[![MinimalDots Video Showcase](assets/main.png)](assets/showcase.mp4)
 
-### Desktop & Notification Notch
+> Click the image above to open **[`assets/showcase.mp4`](assets/showcase.mp4)** · [Direct Download / Raw](https://github.com/khidir0mmku/MinimalDots/raw/main/assets/showcase.mp4)  
+> **Music:** Lukrembo - Onion
 
-![MinimalDots Desktop](assets/main.png)
+### Notification Notch
 
 | Notification Notch |
 | :---: |
@@ -485,6 +484,7 @@ minimaldots/
 ### Credits
 
 - **[Muslimtify](https://github.com/muslimtify-org/muslimtify-hyprsimple)** — Prayer times plugin bundled inside `.config/quickshell/minimaldots/plugins/muslimtify/` (kept under its own [LICENSE](.config/quickshell/minimaldots/plugins/muslimtify/LICENSE)).
+- **Music (Showcase Video):** `Lukrembo - Onion`
 
 ### License
 
