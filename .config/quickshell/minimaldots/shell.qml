@@ -417,7 +417,7 @@ ShellRoot {
                         // Check MinimalDots updates from Git remote (every 30 minutes)
                         Process {
                             id: updateProc
-                            command: ["sh", "-c", "repo=\"$HOME/dots/minimaldots\"; [ -d \"$repo/.git\" ] || { echo 0; exit 0; }; git -C \"$repo\" fetch --quiet origin main 2>/dev/null || { echo 0; exit 0; }; git -C \"$repo\" rev-list --count HEAD..origin/main 2>/dev/null || echo 0"]
+                            command: ["sh", "-c", "repo=\"$(readlink -f \"$HOME/.config/minimaldots\" 2>/dev/null | sed 's|/\\.config/minimaldots$||')\"; [ -d \"$repo/.git\" ] || repo=\"$HOME/dots/minimaldots\"; [ -d \"$repo/.git\" ] || { echo 0; exit 0; }; git -C \"$repo\" fetch --quiet origin main 2>/dev/null || { echo 0; exit 0; }; git -C \"$repo\" rev-list --count HEAD..origin/main 2>/dev/null || echo 0"]
                             stdout: SplitParser {
                                 onRead: data => {
                                     let count = parseInt(data.trim());
@@ -478,7 +478,7 @@ ShellRoot {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/dots/minimaldots/.config/minimaldots/scripts/wifi-menu.sh"])
+                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/minimaldots/scripts/wifi-menu.sh"])
                             }
                         }
 
@@ -513,7 +513,7 @@ ShellRoot {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/dots/minimaldots/.config/minimaldots/scripts/bluetooth-menu.sh"])
+                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/minimaldots/scripts/bluetooth-menu.sh"])
                             }
                         }
 
@@ -576,7 +576,7 @@ ShellRoot {
                                         "-o", "initial_window_width=1000",
                                         "-o", "initial_window_height=620",
                                         "-e", "bash", "-c",
-                                        "bash \"$HOME/dots/minimaldots/update.sh\"; status=$?; echo; read -r -p 'Done (exit '$status'). Press Enter to close...' _"
+                                        "repo=\"$(readlink -f \"$HOME/.config/minimaldots\" 2>/dev/null | sed 's|/\\.config/minimaldots$||')\"; [ -f \"$repo/update.sh\" ] || repo=\"$HOME/dots/minimaldots\"; bash \"$repo/update.sh\"; status=$?; echo; read -r -p 'Done (exit '$status'). Press Enter to close...' _"
                                     ]);
                                 }
                             }
@@ -612,7 +612,7 @@ ShellRoot {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/dots/minimaldots/.config/minimaldots/scripts/power-menu.sh"])
+                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/minimaldots/scripts/power-menu.sh"])
                             }
                         }
                     }

@@ -3,6 +3,7 @@
 ^/install-deps\.sh
 ^/install\.sh
 ^/update\.sh
+^/migrate-to-stow\.sh
 ^/LICENSE
 ^/asset
 \.git

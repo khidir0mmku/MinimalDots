@@ -76,7 +76,7 @@ If you prefer **not** to use ArchSetup, you can install MinimalDots directly in 
 git clone https://github.com/khidir0mmku/MinimalDots.git ~/dots/minimaldots
 cd ~/dots/minimaldots
 
-# 2. Run the installer (offers to install dependencies, backs up old configs to *.bak, and creates symlinks)
+# 2. Run the installer (offers to install dependencies, migrates old manual links, backs up conflicts to *.bak, and deploys via GNU Stow)
 chmod +x ./install.sh
 ./install.sh
 ```
@@ -88,7 +88,7 @@ pkill -x qs || true
 qs -p ~/.config/quickshell/minimaldots &
 ```
 
-> **Tip:** Already have dependencies installed? Run `./install.sh --skip-deps` (or `--links-only` to just refresh symlinks and script permissions).
+> **Tip:** Already have dependencies installed? Run `./install.sh --skip-deps` (or `--links-only` to just migrate/restow symlinks and refresh script permissions, or `--dry-run` to preview).
 
 ---
 
@@ -100,7 +100,19 @@ Whenever new commits land on `origin/main`, an **update icon (`󰚰`)** appears 
 ./update.sh
 ```
 
-`update.sh` automatically preserves your personal settings and Matugen theme colors (and backs up any other local edits to `git stash`), runs `git pull --ff-only`, refreshes symlinks and permissions via `install.sh --links-only`, and reloads Hyprland, Quickshell, and Hypridle.
+`update.sh` automatically preserves your personal settings and Matugen theme colors (and backs up any other local edits to `git stash`), runs `git pull --ff-only`, migrates/restows symlinks and permissions via `install.sh --links-only`, and reloads Hyprland, Quickshell, and Hypridle.
+
+### Migrating from Legacy Manual Symlinks
+
+If you previously installed MinimalDots using an older `install.sh` (which created manual `ln -s` links instead of GNU Stow), make sure `stow` is installed (`sudo pacman -S --needed stow`), then run either `./update.sh` or the dedicated migration helper:
+
+```bash
+git pull
+./migrate-to-stow.sh --dry-run   # Optional: preview actions
+./migrate-to-stow.sh             # Unlinks old manual links, backs up conflicts to *.bak, and runs GNU Stow
+```
+
+All keybinds and Quickshell widgets now resolve scripts directly through `~/.config/minimaldots/scripts/`.
 
 ---
 
@@ -238,6 +250,7 @@ chmod +x ./install-deps.sh
 | `starship` | Minimal prompt with Nerd Font icons |
 | `ttf-jetbrains-mono-nerd` | Primary UI & terminal font |
 | `bash`, `python`, `gawk`, `util-linux` | Utility scripts, lockfiles (`flock`), and GTK config updates |
+| `stow` | Deploys dotfiles symlinks cleanly into `$HOME` |
 
 </details>
 
@@ -297,7 +310,7 @@ chmod +x ./install-deps.sh
 
 > **Prerequisite:** Make sure **GNU Stow** is installed (`sudo pacman -S --needed stow`), or already taken care of via **[ArchSetup](https://github.com/khidir0mmku/ArchSetup)**.
 
-1. **Place the repo** at `~/dots/minimaldots` (default paths in scripts and `minimaldots.lua` reference this location).
+1. **Place the repo** at `~/dots/minimaldots` (recommended; scripts resolve through `~/.config/minimaldots/scripts/` regardless of repo path).
 2. **Symlink configs into `$HOME` with GNU Stow**:
 
    ```bash
@@ -354,6 +367,7 @@ minimaldots/
 ├── .stow-local-ignore
 ├── install.sh
 ├── install-deps.sh
+├── migrate-to-stow.sh
 ├── update.sh
 ├── LICENSE
 ├── README.md
@@ -416,8 +430,9 @@ minimaldots/
 - **Matugen Pipeline (`.config/matugen/config.toml`)**: Generates outputs for Quickshell (`Theme.qml`), Fuzzel (`colors.ini`), Kitty (`colors.conf` + `post_hook = "pkill -USR1 kitty || true"` for live reload), Fish (`colors.fish`), Starship (`starship.toml`), Fastfetch (`config.jsonc`), and Hyprlock (`hyprlock-colors.conf`).
 - **Bundled Plugin Root**: Plugins live inside `.config/quickshell/minimaldots/plugins/` so Quickshell's `qmlscanner` resolves imports cleanly inside the config root.
 - **Installer & Updater Safety**:
-  - `install.sh` resolves its own path dynamically (`BASH_SOURCE[0]`), backs up existing non-symlink configs to `*.bak`, and supports `--skip-deps` and `--links-only`.
-  - `update.sh` backs up runtime user files (`settings.json`, `Theme.qml`, and Matugen-generated colors), auto-stashes any local changes before running `git pull --ff-only`, restores user files afterward (dropping the temporary stash if only runtime files changed, or keeping it safely if other files were edited), refreshes symlinks, and cleanly restarts Quickshell and Hypridle with `nohup setsid`.
+  - `install.sh` resolves its own path dynamically (`BASH_SOURCE[0]`), safely unlinks legacy manual symlinks pointing into the repo, backs up conflicting non-repo files to `*.bak`, deploys via GNU Stow (`--restow`), and supports `--skip-deps`, `--links-only`, and `--dry-run`.
+  - `migrate-to-stow.sh` wraps `install.sh --links-only` (or `--dry-run`) to give users migrating from older manual symlink installs a one-command upgrade path.
+  - `update.sh` backs up runtime user files (`settings.json`, `Theme.qml`, and Matugen-generated colors), auto-stashes any local changes before running `git pull --ff-only`, restores user files afterward (dropping the temporary stash if only runtime files changed, or keeping it safely if other files were edited), migrates/restows symlinks, and cleanly restarts Quickshell and Hypridle with `nohup setsid`.
 
 ---
 
@@ -431,7 +446,7 @@ minimaldots/
   If you manually edited non-runtime files, `update.sh` saved them safely. Run `git stash list` to see the backup and `git stash show -p` to inspect it.
 - **Validate scripts and plugin tests**
   ```bash
-  bash -n install.sh update.sh install-deps.sh .config/minimaldots/scripts/*.sh
+  bash -n install.sh migrate-to-stow.sh update.sh install-deps.sh .config/minimaldots/scripts/*.sh
   node .config/quickshell/minimaldots/plugins/muslimtify/test/model-test.js
   ```
 

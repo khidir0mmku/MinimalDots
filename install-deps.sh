@@ -20,6 +20,7 @@ REQUIRED_PKGS=(
   python
   gawk
   util-linux
+  stow
 )
 
 RECOMMENDED_PKGS=(

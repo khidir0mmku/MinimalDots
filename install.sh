@@ -2,26 +2,32 @@
 set -euo pipefail
 
 # ==============================================================================
-# MinimalDots — Simple Installer
-# Symlinks configs into ~/.config/, sets script permissions, and optionally
-# installs dependencies via install-deps.sh.
+# MinimalDots — Installer (GNU Stow)
+# Migrates legacy manual symlinks, backs up conflicting files, deploys configs
+# via GNU Stow, sets script permissions, and optionally installs dependencies.
 # ==============================================================================
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+PARENT_DIR="$(dirname "$REPO_DIR")"
+PKG_NAME="$(basename "$REPO_DIR")"
+
 SKIP_DEPS=false
 LINKS_ONLY=false
+DRY_RUN=false
 
 for arg in "$@"; do
   case "$arg" in
     --skip-deps) SKIP_DEPS=true ;;
     --links-only) LINKS_ONLY=true; SKIP_DEPS=true ;;
+    --dry-run) DRY_RUN=true; SKIP_DEPS=true ;;
     -h|--help)
       cat <<'EOF'
 Usage: ./install.sh [OPTIONS]
 
 Options:
   --skip-deps   Skip running install-deps.sh
-  --links-only  Only create/refresh symlinks and script permissions
+  --links-only  Only migrate legacy symlinks, restow configs, and fix permissions
+  --dry-run     Preview migration and stow actions without changing files
   -h, --help    Show this help message
 EOF
       exit 0
@@ -33,34 +39,83 @@ EOF
   esac
 done
 
-link_item() {
-  local src="$1"
-  local dst="$2"
+# Legacy paths previously symlinked manually by older versions of install.sh
+LEGACY_LINKS=(
+  "$HOME/.config/quickshell/minimaldots"
+  "$HOME/.config/matugen"
+  "$HOME/.config/fuzzel"
+  "$HOME/.config/kitty"
+  "$HOME/.config/fish"
+  "$HOME/.config/starship.toml"
+  "$HOME/.config/fastfetch"
+  "$HOME/.config/hypr/minimaldots.lua"
+  "$HOME/.config/hypr/hyprlock.conf"
+  "$HOME/.config/hypr/hyprlock-colors.conf"
+  "$HOME/.config/hypr/hypridle.conf"
+  "$HOME/.config/minimaldots"
+)
 
-  if [[ ! -e "$src" ]]; then
-    echo "  [SKIP] Missing source: $src"
-    return
-  fi
-
-  mkdir -p "$(dirname "$dst")"
-
-  if [[ -L "$dst" ]]; then
-    ln -sfn "$src" "$dst"
-    echo "  [OK]   $dst -> $src"
-  elif [[ -e "$dst" ]]; then
-    local backup="${dst}.bak"
-    echo "  [BAK]  Backing up existing $dst -> $backup"
-    mv "$dst" "$backup"
-    ln -s "$src" "$dst"
-    echo "  [OK]   $dst -> $src"
-  else
-    ln -s "$src" "$dst"
-    echo "  [OK]   $dst -> $src"
+unlink_legacy_links() {
+  local removed=0
+  local dst target
+  for dst in "${LEGACY_LINKS[@]}"; do
+    [[ -L "$dst" ]] || continue
+    target="$(readlink -f "$dst" 2>/dev/null || true)"
+    if [[ "$target" == "$REPO_DIR/"* ]]; then
+      if [[ "$DRY_RUN" == true ]]; then
+        echo "  [DRY]  Would unlink legacy symlink: $dst -> $target"
+      else
+        rm "$dst"
+        echo "  [UNLK] $dst"
+      fi
+      removed=$((removed + 1))
+    fi
+  done
+  if [[ "$removed" -eq 0 ]]; then
+    echo "  [OK]   No legacy manual symlinks found."
   fi
 }
 
-echo "==> MinimalDots: Simple Installer"
+backup_conflicts() {
+  local backed_up=0
+  local src rel dst real_dst backup
+  while IFS= read -r -d '' src; do
+    rel="${src#"$REPO_DIR/"}"
+    dst="$HOME/$rel"
+
+    # Skip if nothing exists at target
+    if [[ ! -e "$dst" && ! -L "$dst" ]]; then
+      continue
+    fi
+
+    # Never touch files that already resolve inside this repo (e.g. via Stow)
+    real_dst="$(readlink -f "$dst" 2>/dev/null || true)"
+    if [[ "$real_dst" == "$REPO_DIR/"* ]]; then
+      continue
+    fi
+
+    backup="${dst}.bak"
+    if [[ -e "$backup" || -L "$backup" ]]; then
+      backup="${dst}.bak.$(date +%Y%m%d-%H%M%S)"
+    fi
+
+    if [[ "$DRY_RUN" == true ]]; then
+      echo "  [DRY]  Would back up conflict: $dst -> $backup"
+    else
+      mv "$dst" "$backup"
+      echo "  [BAK]  $dst -> $backup"
+    fi
+    backed_up=$((backed_up + 1))
+  done < <(find "$REPO_DIR/.config" -type f -print0)
+
+  if [[ "$backed_up" -eq 0 ]]; then
+    echo "  [OK]   No conflicting files found."
+  fi
+}
+
+echo "==> MinimalDots: Installer (GNU Stow)"
 echo "    Source: $REPO_DIR"
+echo "    Target: $HOME"
 echo ""
 
 if [[ "$SKIP_DEPS" == false && -f "$REPO_DIR/install-deps.sh" ]]; then
@@ -71,22 +126,32 @@ if [[ "$SKIP_DEPS" == false && -f "$REPO_DIR/install-deps.sh" ]]; then
   fi
 fi
 
-echo "==> Creating symlinks in ~/.config/..."
-link_item "$REPO_DIR/.config/quickshell/minimaldots" "$HOME/.config/quickshell/minimaldots"
-link_item "$REPO_DIR/.config/matugen" "$HOME/.config/matugen"
-link_item "$REPO_DIR/.config/fuzzel" "$HOME/.config/fuzzel"
-link_item "$REPO_DIR/.config/kitty" "$HOME/.config/kitty"
-link_item "$REPO_DIR/.config/fish" "$HOME/.config/fish"
-link_item "$REPO_DIR/.config/starship.toml" "$HOME/.config/starship.toml"
-link_item "$REPO_DIR/.config/fastfetch" "$HOME/.config/fastfetch"
-link_item "$REPO_DIR/.config/hypr/minimaldots.lua" "$HOME/.config/hypr/minimaldots.lua"
-link_item "$REPO_DIR/.config/hypr/hyprlock.conf" "$HOME/.config/hypr/hyprlock.conf"
-link_item "$REPO_DIR/.config/hypr/hyprlock-colors.conf" "$HOME/.config/hypr/hyprlock-colors.conf"
-link_item "$REPO_DIR/.config/hypr/hypridle.conf" "$HOME/.config/hypr/hypridle.conf"
+if ! command -v stow >/dev/null 2>&1; then
+  echo "Error: GNU Stow ('stow') is not installed." >&2
+  echo "Install it first with: sudo pacman -S --needed stow" >&2
+  exit 1
+fi
+
+echo "==> Checking for legacy manual symlinks..."
+unlink_legacy_links
+
+echo ""
+echo "==> Checking for conflicting files..."
+backup_conflicts
+
+echo ""
+if [[ "$DRY_RUN" == true ]]; then
+  echo "==> Previewing GNU Stow..."
+  stow --no --restow --verbose --dir="$PARENT_DIR" --target="$HOME" "$PKG_NAME"
+  exit 0
+fi
+
+echo "==> Linking configs with GNU Stow..."
+stow --restow --verbose --dir="$PARENT_DIR" --target="$HOME" "$PKG_NAME"
 
 echo ""
 echo "==> Setting executable permissions on scripts..."
-chmod +x "$REPO_DIR/install.sh" "$REPO_DIR/update.sh" "$REPO_DIR/install-deps.sh" 2>/dev/null || true
+chmod +x "$REPO_DIR/install.sh" "$REPO_DIR/update.sh" "$REPO_DIR/install-deps.sh" "$REPO_DIR/migrate-to-stow.sh" 2>/dev/null || true
 chmod +x "$REPO_DIR/.config/minimaldots/scripts/"*.sh 2>/dev/null || true
 chmod +x "$REPO_DIR/.config/quickshell/minimaldots/plugins/muslimtify/scripts/"*.sh 2>/dev/null || true
 echo "  [OK]   Scripts are executable."
@@ -96,7 +161,7 @@ if [[ "$LINKS_ONLY" == true ]]; then
 fi
 
 echo ""
-echo "==> Done! MinimalDots has been installed."
+echo "==> Done! MinimalDots has been installed with GNU Stow."
 echo "Next steps:"
 echo "  1. Ensure ~/.config/hypr/hyprland.lua loads load_override(\"hypr.minimaldots\")."
 echo "  2. Reload Hyprland & Quickshell:"
