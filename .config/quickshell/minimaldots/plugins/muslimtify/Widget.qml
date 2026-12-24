@@ -18,7 +18,7 @@ Item {
     readonly property string label: root.next ? Model.barLabel(root.next, root.showRemaining) : Model.ICONS.mosque
     readonly property string compactLabel: root.next ? (root.showRemaining ? ("-" + Math.max(0, Math.round(root.next.remaining)) + "m") : root.next.time) : ""
 
-    visible: root.service !== null && !root.service.missing && (!!root.next || root.service.available)
+    visible: root.service !== null
     implicitWidth: root.vertical ? Math.max(28, Theme.barThickness - 6) : Math.ceil(pillRow.implicitWidth + 14)
     implicitHeight: root.vertical ? Math.ceil(pillCol.implicitHeight + 10) : Math.max(18, Theme.barThickness - 6)
 

@@ -305,7 +305,7 @@ ShellRoot {
                         }
 
                         Muslimtify.Widget {
-                            visible: Theme.showMuslimtify && muslimtifyService.available && (!!muslimtifyService.next || muslimtifyService.probed)
+                            visible: Theme.showMuslimtify
                             Layout.alignment: Qt.AlignCenter
                             service: muslimtifyService
                             vertical: Theme.isVertical

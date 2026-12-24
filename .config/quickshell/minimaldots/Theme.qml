@@ -18,13 +18,13 @@ QtObject {
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property int fontSize: 12
     property int barHeight: 28
-    property string barPosition: "top"
+    property string barPosition: "left"
     property bool floating: false
-    property bool hug: false
+    property bool hug: true
     property bool showWifi: true
-    property bool showWifiLabel: true
+    property bool showWifiLabel: false
     property bool showBluetooth: true
-    property bool showBluetoothLabel: true
+    property bool showBluetoothLabel: false
     property bool showBattery: true
     property bool showBatteryLabel: true
     property bool batteryLowWarning: true
@@ -137,13 +137,13 @@ QtObject {
 
     function resetSettings() {
         root.barHeight = 28;
-        root.barPosition = "top";
-        root.floating = true;
-        root.hug = false;
+        root.barPosition = "left";
+        root.floating = false;
+        root.hug = true;
         root.showWifi = true;
-        root.showWifiLabel = true;
+        root.showWifiLabel = false;
         root.showBluetooth = true;
-        root.showBluetoothLabel = true;
+        root.showBluetoothLabel = false;
         root.showBattery = true;
         root.showBatteryLabel = true;
         root.batteryLowWarning = true;

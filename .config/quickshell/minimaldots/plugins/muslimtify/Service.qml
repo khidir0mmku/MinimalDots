@@ -12,8 +12,12 @@ Item {
 
   readonly property string configPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/muslimtify/config.json"
 
+  property string binaryPath: "muslimtify"
   property bool probed: false
   property bool available: false
+  property bool probeExited: false
+  property bool probeStdoutDone: false
+  property int probeExitCode: 0
   readonly property bool missing: root.probed && !root.available
 
   property var config: Model.defaultConfig()
@@ -58,8 +62,28 @@ Item {
     root.refresh()
   }
 
-  function refresh() {
+  function startProbe() {
+    if (probe.running) return
+    root.probeExited = false
+    root.probeStdoutDone = false
+    root.probeExitCode = 0
+    probe.running = true
+  }
+
+  function finishProbe() {
+    if (!root.probeExited || !root.probeStdoutDone) return
+    root.available = root.probeExitCode === 0
+    root.probed = true
     if (!root.available) return
+    methodsProcess.running = true
+    root.refresh()
+  }
+
+  function refresh() {
+    if (!root.available) {
+      root.startProbe()
+      return
+    }
     root.scheduleError = ""
     root.todayFailed = false
     root.todayStderr = ""
@@ -85,7 +109,7 @@ Item {
     root.currentExited = false
     root.currentStderrDone = false
     root.currentStderr = ""
-    runner.command = ["muslimtify"].concat(root.current.args)
+    runner.command = [root.binaryPath].concat(root.current.args)
     runner.running = true
   }
 
@@ -126,23 +150,41 @@ Item {
 
   Process {
     id: probe
-    // env exits 127 when muslimtify is not on PATH.
-    command: ["env", "muslimtify", "version"]
+    // Check PATH first, then common user install locations in case Quickshell has a minimal PATH.
+    command: [
+      "sh", "-c",
+      "bin=$(command -v muslimtify 2>/dev/null || true); " +
+      "if [ -z \"$bin\" ]; then " +
+      "  for p in \"$HOME/.local/bin/muslimtify\" \"$HOME/.cargo/bin/muslimtify\" \"/usr/local/bin/muslimtify\" \"/usr/bin/muslimtify\"; do " +
+      "    if [ -x \"$p\" ]; then bin=\"$p\"; break; fi; " +
+      "  done; " +
+      "fi; " +
+      "[ -n \"$bin\" ] || exit 127; " +
+      "\"$bin\" version >/dev/null 2>&1 || exit 1; " +
+      "printf '%s\\n' \"$bin\""
+    ]
     running: true
+    stdout: StdioCollector {
+      id: probeOut
+      onStreamFinished: {
+        var found = String(probeOut.text || "").trim()
+        if (found) root.binaryPath = found
+        root.probeStdoutDone = true
+        root.finishProbe()
+      }
+    }
     // qmllint disable signal-handler-parameters
     onExited: function(exitCode) {
-      root.available = exitCode === 0
-      root.probed = true
-      if (!root.available) return
-      methodsProcess.running = true
-      root.refresh()
+      root.probeExitCode = exitCode
+      root.probeExited = true
+      root.finishProbe()
     }
     // qmllint enable signal-handler-parameters
   }
 
   Process {
     id: todayProcess
-    command: ["muslimtify"].concat(Model.scheduleArgs(0))
+    command: [root.binaryPath].concat(Model.scheduleArgs(0))
     stdout: StdioCollector {
       id: todayOut
       onStreamFinished: {
@@ -168,7 +210,7 @@ Item {
 
   Process {
     id: tomorrowProcess
-    command: ["muslimtify"].concat(Model.scheduleArgs(1))
+    command: [root.binaryPath].concat(Model.scheduleArgs(1))
     stdout: StdioCollector {
       id: tomorrowOut
       onStreamFinished: {
@@ -180,7 +222,7 @@ Item {
 
   Process {
     id: locationProcess
-    command: ["muslimtify", "location", "--json"]
+    command: [root.binaryPath, "location", "--json"]
     stdout: StdioCollector {
       id: locationOut
       onStreamFinished: root.utcOffset = Model.parseGmt(locationOut.text)
@@ -189,7 +231,7 @@ Item {
 
   Process {
     id: methodsProcess
-    command: ["muslimtify", "method", "--list"]
+    command: [root.binaryPath, "method", "--list"]
     stdout: StdioCollector {
       id: methodsOut
       onStreamFinished: root.methods = Model.parseMethods(methodsOut.text)
@@ -233,6 +275,14 @@ Item {
       root.currentStderrDone = true
       root.finishIfDone()
     }
+  }
+
+  // Retry probing if muslimtify was not found on startup (e.g. PATH or install timing).
+  Timer {
+    interval: 30000
+    running: root.probed && !root.available
+    repeat: true
+    onTriggered: root.startProbe()
   }
 
   // The times change at midnight and when the config does, and both of those
