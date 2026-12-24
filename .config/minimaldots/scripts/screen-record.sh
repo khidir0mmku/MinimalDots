@@ -245,7 +245,7 @@ audio_options=(
   "󰝟  No sound"
   "󰓃  Internal"
   "󰍬  Microphone"
-  "󰋋  Keduanya"
+  "󰋋  Both"
 )
 
 audio_choice="$(printf '%s\n' "${audio_options[@]}" | fuzzel --dmenu --prompt "Audio ❯ " --lines "${#audio_options[@]}" --width 30 || true)"
@@ -261,7 +261,7 @@ case "$audio_choice" in
   "󰍬  Microphone")
     start_recording "$selected_mode" mic
     ;;
-  "󰋋  Keduanya")
+  "󰋋  Both")
     start_recording "$selected_mode" both
     ;;
 esac

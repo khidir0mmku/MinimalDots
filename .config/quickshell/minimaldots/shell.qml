@@ -422,33 +422,38 @@ ShellRoot {
                             }
                         }
 
-                        // Check Wi-Fi status via nmcli
+                        // Check Wi-Fi status via nmcli (distinguishes On/disconnected from Off)
                         Process {
                             id: wifiProc
-                            command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$1==\"wifi\" {print $2\"|\"$3; exit}'"]
+                            command: ["sh", "-c", "command -v nmcli >/dev/null 2>&1 || { echo 'off|'; exit 0; }; radio=$(nmcli radio wifi 2>/dev/null || echo disabled); if [ \"$radio\" != \"enabled\" ]; then echo 'off|'; exit 0; fi; line=$(nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | awk -F: '$1==\"wifi\" {print $2\"|\"$3; exit}'); if [ -n \"$line\" ]; then echo \"$line\"; else echo 'disconnected|'; fi"]
                             stdout: SplitParser {
                                 onRead: data => {
                                     let parts = data.trim().split("|");
                                     if (parts[0] === "connected") {
                                         rightBar.wifiStatus = parts[1] !== "" ? parts[1] : "On";
                                         rightBar.wifiIcon = "󰤨";
-                                    } else {
+                                    } else if (parts[0] === "off") {
                                         rightBar.wifiStatus = "Off";
                                         rightBar.wifiIcon = "󰤮";
+                                    } else {
+                                        rightBar.wifiStatus = "On";
+                                        rightBar.wifiIcon = "󰤯";
                                     }
                                 }
                             }
                         }
 
-                        // Check Bluetooth status via bluetoothctl
+                        // Check Bluetooth status and connected device battery via bluetoothctl (+ upower fallback)
                         Process {
                             id: btProc
-                            command: ["sh", "-c", "command -v bluetoothctl >/dev/null 2>&1 || { echo 'off|'; exit 0; }; info=$(bluetoothctl show 2>/dev/null) || { echo 'off|'; exit 0; }; if printf '%s\\n' \"$info\" | grep -q 'Powered: yes'; then dev=$(bluetoothctl devices Connected 2>/dev/null | head -n1 | cut -d' ' -f3-); if [ -n \"$dev\" ]; then echo \"connected|$dev\"; else echo 'on|'; fi; else echo 'off|'; fi"]
+                            command: ["sh", "-c", "command -v bluetoothctl >/dev/null 2>&1 || { echo 'off||'; exit 0; }; info=$(bluetoothctl show 2>/dev/null) || { echo 'off||'; exit 0; }; if printf '%s\\n' \"$info\" | grep -q 'Powered: yes'; then line=$(bluetoothctl devices Connected 2>/dev/null | head -n1); if [ -n \"$line\" ]; then mac=$(printf '%s\\n' \"$line\" | awk '{print $2}'); dev=$(printf '%s\\n' \"$line\" | cut -d' ' -f3-); bat=$(bluetoothctl info \"$mac\" 2>/dev/null | sed -n 's/.*Battery Percentage:.*(\\([0-9][0-9]*\\)).*/\\1/p' | head -n1); if [ -z \"$bat\" ] && command -v upower >/dev/null 2>&1; then mac_us=$(printf '%s' \"$mac\" | tr ':' '_'); path=$(upower -e 2>/dev/null | grep -i \"$mac_us\" | head -n1); [ -n \"$path\" ] && bat=$(upower -i \"$path\" 2>/dev/null | awk '/percentage:/ {gsub(/%/, \"\", $2); print int($2); exit}'); fi; echo \"connected|$dev|$bat\"; else echo 'on||'; fi; else echo 'off||'; fi"]
                             stdout: SplitParser {
                                 onRead: data => {
                                     let parts = data.trim().split("|");
                                     if (parts[0] === "connected") {
-                                        rightBar.btStatus = parts[1] !== "" ? parts[1] : "On";
+                                        let dev = parts[1] !== "" ? parts[1] : "On";
+                                        let bat = parts.length > 2 ? parts[2] : "";
+                                        rightBar.btStatus = bat !== "" ? (dev + " " + bat + "%") : dev;
                                         rightBar.btIcon = "󰂱";
                                     } else if (parts[0] === "on") {
                                         rightBar.btStatus = "On";
@@ -458,6 +463,41 @@ ShellRoot {
                                         rightBar.btIcon = "󰂲";
                                     }
                                 }
+                            }
+                        }
+
+                        // Debounce timers for realtime event streams
+                        Timer {
+                            id: wifiRefreshTimer
+                            interval: 150
+                            repeat: false
+                            onTriggered: if (!wifiProc.running) wifiProc.running = true
+                        }
+
+                        Timer {
+                            id: btRefreshTimer
+                            interval: 200
+                            repeat: false
+                            onTriggered: if (!btProc.running) btProc.running = true
+                        }
+
+                        // Realtime Wi-Fi state listener via nmcli monitor
+                        Process {
+                            id: wifiMonitorProc
+                            running: true
+                            command: ["sh", "-c", "command -v nmcli >/dev/null 2>&1 || exit 0; exec nmcli monitor"]
+                            stdout: SplitParser {
+                                onRead: _data => wifiRefreshTimer.restart()
+                            }
+                        }
+
+                        // Realtime Bluetooth state & battery listener via DBus
+                        Process {
+                            id: btMonitorProc
+                            running: true
+                            command: ["sh", "-c", "command -v dbus-monitor >/dev/null 2>&1 || exit 0; exec dbus-monitor --system \"type=signal,interface=org.freedesktop.DBus.Properties,member=PropertiesChanged,arg0=org.bluez.Device1\" \"type=signal,interface=org.freedesktop.DBus.Properties,member=PropertiesChanged,arg0=org.bluez.Adapter1\" \"type=signal,interface=org.freedesktop.DBus.Properties,member=PropertiesChanged,arg0=org.bluez.Battery1\""]
+                            stdout: SplitParser {
+                                onRead: _data => btRefreshTimer.restart()
                             }
                         }
 
@@ -481,16 +521,16 @@ ShellRoot {
                             onTriggered: updateProc.running = true
                         }
 
-                        // Refresh every 5 seconds (lightweight)
+                        // Refresh battery and fallback-sync Wi-Fi/Bluetooth every 5 seconds
                         Timer {
                             interval: 5000
                             running: true
                             repeat: true
                             triggeredOnStart: true
                             onTriggered: {
-                                batProc.running = true
-                                wifiProc.running = true
-                                btProc.running = true
+                                if (!batProc.running) batProc.running = true
+                                if (!wifiProc.running) wifiProc.running = true
+                                if (!btProc.running) btProc.running = true
                             }
                         }
 

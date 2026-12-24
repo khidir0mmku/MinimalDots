@@ -202,6 +202,11 @@ main() {
       exit 0
     fi
 
+    # Refresh scan results in the background without blocking the menu or holding the lock fd
+    if [[ "$rescan_mode" == "auto" ]]; then
+      (nmcli device wifi rescan >/dev/null 2>&1 || true) 9>&- &
+    fi
+
     # Collect saved networks for status tags
     declare -A saved_map=()
     while IFS= read -r conn_name; do

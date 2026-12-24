@@ -58,6 +58,39 @@ get_devices_by_filter() {
   printf '%s\n' "$out"
 }
 
+get_device_battery() {
+  local mac="$1"
+  local pct=""
+
+  pct="$(bluetoothctl info "$mac" 2>/dev/null | strip_ansi | sed -n 's/.*Battery Percentage:.*(\([0-9][0-9]*\)).*/\1/p' | head -n1 || true)"
+
+  if [[ -z "$pct" ]] && command -v upower >/dev/null 2>&1; then
+    local mac_us dev_path
+    mac_us="${mac//:/_}"
+    dev_path="$(upower -e 2>/dev/null | grep -i "$mac_us" | head -n1 || true)"
+    if [[ -n "$dev_path" ]]; then
+      pct="$(upower -i "$dev_path" 2>/dev/null | awk '/percentage:/ {gsub(/%/, "", $2); print int($2); exit}' || true)"
+    fi
+  fi
+
+  if [[ "$pct" =~ ^[0-9]+$ ]]; then
+    printf '%s\n' "$pct"
+  fi
+}
+
+battery_icon() {
+  local pct="${1:-0}"
+  if (( pct >= 90 )); then
+    printf '󰁹'
+  elif (( pct >= 60 )); then
+    printf '󰂀'
+  elif (( pct >= 30 )); then
+    printf '󰁽'
+  else
+    printf '󰁺'
+  fi
+}
+
 power_on_bluetooth() {
   if command -v rfkill >/dev/null 2>&1; then
     rfkill unblock bluetooth >/dev/null 2>&1 || true
@@ -103,6 +136,7 @@ show_device_actions() {
   local name="$2"
   local connected="$3"
   local paired="$4"
+  local battery="${5:-}"
 
   local actions=()
   if [[ "$connected" == "yes" ]]; then
@@ -116,9 +150,14 @@ show_device_actions() {
   fi
   actions+=("  Back")
 
+  local prompt_title="$name"
+  if [[ -n "$battery" ]]; then
+    prompt_title="$name ($battery%)"
+  fi
+
   local line_count="${#actions[@]}"
   local action
-  action="$(printf '%s\n' "${actions[@]}" | fuzzel --dmenu --prompt "$name ❯ " --lines "$line_count" --width 34 || true)"
+  action="$(printf '%s\n' "${actions[@]}" | fuzzel --dmenu --prompt "$prompt_title ❯ " --lines "$line_count" --width 38 || true)"
   [[ -z "$action" ]] && return 2
 
   case "$action" in
@@ -221,26 +260,34 @@ main() {
     meta_name=()
     meta_conn=()
     meta_pair=()
+    meta_bat=()
 
     if [[ "${#raw_entries[@]}" -gt 0 ]]; then
       while IFS='|' read -r _priority is_conn is_pair mac name; do
-        local icon status_tag
+        local icon status_tag bat="" bat_tag=""
         if [[ "$is_conn" == "yes" ]]; then
           icon="󰂱"
           status_tag="  [Connected]"
+          bat="$(get_device_battery "$mac" || true)"
         elif [[ "$is_pair" == "yes" ]]; then
           icon="󰂯"
           status_tag="  [Paired]"
+          bat="$(get_device_battery "$mac" || true)"
         else
           icon="󰂰"
           status_tag=""
         fi
 
-        labels+=("$icon  ${name}${status_tag}")
+        if [[ -n "$bat" ]]; then
+          bat_tag="  $(battery_icon "$bat") ${bat}%"
+        fi
+
+        labels+=("$icon  ${name}${bat_tag}${status_tag}")
         meta_mac+=("$mac")
         meta_name+=("$name")
         meta_conn+=("$is_conn")
         meta_pair+=("$is_pair")
+        meta_bat+=("$bat")
       done < <(printf '%s\n' "${raw_entries[@]}" | sort -t'|' -k1,1n -k5,5f)
     fi
 
@@ -253,7 +300,7 @@ main() {
     (( display_lines > 12 )) && display_lines=12
 
     local choice
-    choice="$(printf '%s\n' "${labels[@]}" | fuzzel --dmenu --prompt "Bluetooth ❯ " --lines "$display_lines" --width 46 || true)"
+    choice="$(printf '%s\n' "${labels[@]}" | fuzzel --dmenu --prompt "Bluetooth ❯ " --lines "$display_lines" --width 52 || true)"
     [[ -z "$choice" ]] && exit 0
 
     case "$choice" in
@@ -286,8 +333,9 @@ main() {
     local name="${meta_name[$selected_idx]}"
     local connected="${meta_conn[$selected_idx]}"
     local paired="${meta_pair[$selected_idx]}"
+    local battery="${meta_bat[$selected_idx]}"
 
-    if show_device_actions "$mac" "$name" "$connected" "$paired"; then
+    if show_device_actions "$mac" "$name" "$connected" "$paired" "$battery"; then
       exit 0
     else
       rc=$?
