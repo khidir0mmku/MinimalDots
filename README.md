@@ -1,10 +1,10 @@
+![MinimalDots Banner](assets/Banner.png)
+
 # MinimalDots
 
 > A calm, frosted-glass **Hyprland + Quickshell** desktop that adapts its entire palette to your wallpaper — lightweight, flexible, and built to stay out of your way.
 
 **MinimalDots** pairs Hyprland with a customizable Quickshell bar, wallpaper-synced theming via **Matugen**, and fast Fuzzel menus for everyday workflows.
-
-![MinimalDots Desktop Preview](asset/preview.png)
 
 ---
 
@@ -19,73 +19,19 @@
 
 ## 1. Showcase
 
-### Theme Comparison — Dark vs. Light
+### Video Showcase
 
-| Dark Mode (Wallpaper-Synced) | Light Mode (Wallpaper-Synced) |
-| :---: | :---: |
-| ![Dark Mode](asset/theme-dark.png) | ![Light Mode](asset/theme-light.png) |
+<video src="assets/showcase.mp4" controls muted loop playsinline width="100%">
+  <a href="assets/showcase.mp4">Watch Showcase Video (assets/showcase.mp4)</a>
+</video>
 
-### Bar Orientation — Horizontal vs. Vertical
+### Desktop & Notification Notch
 
-| Horizontal Bar | Vertical Bar |
-| :---: | :---: |
-| ![Horizontal Bar](asset/preview.png) | ![Vertical Bar](asset/bar-vertical.png) |
+![MinimalDots Desktop](assets/main.png)
 
-### Signature Features
-
-| Screen Hug Frame & Notification Notch | Built-in Settings GUI |
-| :---: | :---: |
-| ![Screen Hug Frame & Notification Notch](asset/screen-hug-notch.png) | ![Settings GUI](asset/settings-gui.png) |
-
-| Muslimtify Prayer Times |
+| Notification Notch |
 | :---: |
-| ![Muslimtify Panel](asset/muslimtify.png) |
-
-### Upcoming Showcase Comparisons *(Separate Images — Ready to Fill)*
-
-> Drop each file into `asset/` (see [`asset/README.md`](asset/README.md)), then replace its cell text with `![Title](asset/filename.png)`.
-
-#### Infinite Workspaces\* — Overflow Scroll vs. Workspace `99999999`
-
-| Many Workspaces (Clamp & Scroll) | Jump Straight to WS `99999999` |
-| :---: | :---: |
-| `asset/workspaces-scroll.png` | `asset/workspace-99999999.png` |
-
-#### Bar Style — Floating vs. Docked
-
-| Floating Bar (Pill) | Docked Bar (Full-Edge) |
-| :---: | :---: |
-| `asset/bar-floating.png` | `asset/bar-docked.png` |
-
-#### 4-Edge Bar — Every Edge of the Screen
-
-| Top Bar | Bottom Bar |
-| :---: | :---: |
-| `asset/bar-top.png` | `asset/bar-bottom.png` |
-
-| Left Bar | Right Bar |
-| :---: | :---: |
-| `asset/bar-left.png` | `asset/bar-right.png` |
-
-#### Notification Notch — Horizontal vs. Vertical
-
-| Horizontal Notch (Top / Bottom) | Vertical Notch (Left / Right) |
-| :---: | :---: |
-| ![Horizontal Notch](asset/screen-hug-notch.png) | `asset/notif-vertical.png` |
-
-#### Unique Modules & Menus
-
-| Music Widget & Album Art Glow | Power Profile & System Stats |
-| :---: | :---: |
-| `asset/music-widget.png` | `asset/power-profile-menu.png` |
-
-| 2-Step Screenshot Menu (+ Delay) | Fuzzel Menus (Wi-Fi / BT / Clipboard) |
-| :---: | :---: |
-| `asset/screenshot-menu.png` | `asset/menus.png` |
-
-| Wallpaper Picker (`fzf` + Preview) | Hyprlock (Wallpaper-Synced) |
-| :---: | :---: |
-| `asset/wallpaper-picker.png` | `asset/hyprlock.png` |
+| ![Notification Notch](assets/notif.png) |
 
 ---
 
@@ -396,7 +342,7 @@ chmod +x ./install-deps.sh
    cd ~/dots && stow -D minimaldots
    ```
 
-   Root-level files (`README.md`, `install-deps.sh`, `install.sh`, `update.sh`, `LICENSE`, `asset/`, `.git`, `.gitignore`) are excluded automatically via [`.stow-local-ignore`](.stow-local-ignore).
+   Root-level files (`README.md`, `install-deps.sh`, `install.sh`, `update.sh`, `LICENSE`, `assets/`, `.git`, `.gitignore`) are excluded automatically via [`.stow-local-ignore`](.stow-local-ignore).
 
    *(If Stow reports a conflict with an existing file such as `~/.config/hypr/hyprland.lua`, back it up first. Make sure `~/.config/hypr/hyprland.lua` calls `require("hypr.minimaldots")`.)*
 
@@ -434,15 +380,11 @@ chmod +x ./install-deps.sh
 
 ```text
 minimaldots/
-├── asset/
-│   ├── bar-vertical.png
-│   ├── muslimtify.png
-│   ├── preview.png
-│   ├── README.md
-│   ├── screen-hug-notch.png
-│   ├── settings-gui.png
-│   ├── theme-dark.png
-│   └── theme-light.png
+├── assets/
+│   ├── Banner.png
+│   ├── main.png
+│   ├── notif.png
+│   └── showcase.mp4
 ├── .stow-local-ignore
 ├── install.sh
 ├── install-deps.sh
