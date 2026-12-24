@@ -61,30 +61,29 @@ get_saved_wifi_connections() {
 # Find saved connection profile name matching SSID
 find_saved_connection() {
   local target_ssid="$1"
-  nmcli -t -f TYPE,NAME connection show 2>/dev/null | while IFS= read -r line; do
+  local line name rest uuid conn_ssid
+
+  while IFS= read -r line; do
     [[ "$line" == 802-11-wireless:* ]] || continue
-    local name
     name="$(unescape_nmcli "${line#802-11-wireless:}")"
     if [[ "$name" == "$target_ssid" ]]; then
       printf '%s\n' "$name"
       return 0
     fi
-  done
+  done < <(nmcli -t -f TYPE,NAME connection show 2>/dev/null)
 
   # Fallback: match via 802-11-wireless.ssid property
-  nmcli -t -f TYPE,UUID,NAME connection show 2>/dev/null | while IFS= read -r line; do
+  while IFS= read -r line; do
     [[ "$line" == 802-11-wireless:* ]] || continue
-    local rest="${line#802-11-wireless:}"
-    local uuid="${rest%%:*}"
-    local name
+    rest="${line#802-11-wireless:}"
+    uuid="${rest%%:*}"
     name="$(unescape_nmcli "${rest#*:}")"
-    local conn_ssid
     conn_ssid="$(nmcli -g 802-11-wireless.ssid connection show "$uuid" 2>/dev/null || true)"
     if [[ "$conn_ssid" == "$target_ssid" ]]; then
       printf '%s\n' "$name"
       return 0
     fi
-  done
+  done < <(nmcli -t -f TYPE,UUID,NAME connection show 2>/dev/null)
 }
 
 connect_network() {
