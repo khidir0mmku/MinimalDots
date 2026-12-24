@@ -35,6 +35,23 @@
 | :---: |
 | ![Muslimtify Panel](asset/muslimtify.png) |
 
+### More Showcase Slots *(Coming Soon)*
+
+> Drop the matching files into `asset/` (see [`asset/README.md`](asset/README.md)), then replace each placeholder with its image link (`![Title](asset/filename.png)`).
+
+| Slot | Suggested Shot | Planned File |
+| :--- | :--- | :--- |
+| **Workspace `99999999`** | Infinite Workspaces\* in action (jumping straight to WS `99999999`) | `asset/workspace-99999999.png` |
+| **Workspace Scroll & Clamp** | Many occupied workspaces scrolling cleanly without hitting other widgets | `asset/workspaces-scroll.png` |
+| **Floating vs. Docked Bar** | Side-by-side floating pill bar and full-width docked bar | `asset/bar-floating-docked.png` |
+| **4-Edge Bar Layouts** | Bar placed on Left, Right, Top, and Bottom | `asset/bar-4-edges.png` |
+| **Music Widget & Glow** | Center music widget with album art glow, time, and controls | `asset/music-widget.png` |
+| **Fuzzel Menus** | Scripts menu, Wi-Fi, Bluetooth, Clipboard & Notification History | `asset/menus.png` |
+| **Power Profile & Stats** | Battery click menu showing power profile and system stats | `asset/power-profile-menu.png` |
+| **Screenshot Menu** | Clean 2-step menu (`Area`, `Full`, `Area (Edit)`, `Full (Edit)` + Delay) | `asset/screenshot-menu.png` |
+| **Wallpaper Picker** | Interactive `fzf` picker with live image preview | `asset/wallpaper-picker.png` |
+| **Hyprlock** | Minimalist wallpaper-synced lock screen | `asset/hyprlock.png` |
+
 ---
 
 ## 2. What Makes MinimalDots Different
