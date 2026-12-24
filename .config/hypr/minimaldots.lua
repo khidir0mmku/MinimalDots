@@ -125,7 +125,32 @@ hl.define_submap("ws_teens", function()
   hl.bind("grave", hl.dsp.submap("reset"))
 end)
 
+-- 2c. Tombol hardware: Volume, Mute, Brightness & Media
+local media_flags = { locked = true, repeating = true }
+local lock_only = { locked = true }
 
+pcall(hl.unbind, "XF86AudioRaiseVolume")
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), media_flags)
+pcall(hl.unbind, "XF86AudioLowerVolume")
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), media_flags)
+pcall(hl.unbind, "XF86AudioMute")
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), lock_only)
+pcall(hl.unbind, "XF86AudioMicMute")
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), lock_only)
+
+pcall(hl.unbind, "XF86MonBrightnessUp")
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), media_flags)
+pcall(hl.unbind, "XF86MonBrightnessDown")
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), media_flags)
+
+pcall(hl.unbind, "XF86AudioPlay")
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), lock_only)
+pcall(hl.unbind, "XF86AudioPause")
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), lock_only)
+pcall(hl.unbind, "XF86AudioNext")
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), lock_only)
+pcall(hl.unbind, "XF86AudioPrev")
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), lock_only)
 
 -- 3. Window rule untuk MinimalDots Settings & Script runner (floating di tengah)
 hl.window_rule({ match = { title = "MinimalDots Settings" }, float = true })

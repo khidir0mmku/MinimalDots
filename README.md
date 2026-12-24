@@ -153,6 +153,16 @@ All keybinds and Quickshell widgets now resolve scripts directly through `~/.con
 | `SUPER + SHIFT + `` ` `` | Open **Workspace Jump** (type any number; suggests 1–30) |
 | `SUPER + CTRL + `` ` `` | Move active window via **Workspace Jump** |
 
+### Media, Volume & Brightness
+
+| Shortcut | Action |
+| :--- | :--- |
+| `XF86AudioRaiseVolume` / `XF86AudioLowerVolume` | Adjust speaker volume (`+5%` / `-5%`, capped at 100%) |
+| `XF86AudioMute` / `XF86AudioMicMute` | Toggle speaker mute / microphone mute |
+| `XF86MonBrightnessUp` / `XF86MonBrightnessDown` | Adjust screen brightness (`+5%` / `-5%`) |
+| `XF86AudioPlay` / `XF86AudioPause` | Play / pause media playback (`playerctl`) |
+| `XF86AudioNext` / `XF86AudioPrev` | Next / previous media track (`playerctl`) |
+
 ---
 
 ## 6. Bar Controls
@@ -253,6 +263,8 @@ chmod +x ./install-deps.sh
 | `ttf-jetbrains-mono-nerd` | Primary UI & terminal font |
 | `bash`, `python`, `gawk`, `util-linux` | Utility scripts, lockfiles (`flock`), and GTK config updates |
 | `stow` | Deploys dotfiles symlinks cleanly into `$HOME` |
+| `brightnessctl` | Laptop screen backlight brightness control |
+| `wireplumber` (`wpctl`) | Audio volume and speaker/microphone mute control |
 
 </details>
 
@@ -261,6 +273,8 @@ chmod +x ./install-deps.sh
 
 | Package / Command | Purpose |
 | :--- | :--- |
+| `pipewire` & `pipewire-pulse` | Core audio server & PulseAudio compatibility layer |
+| `playerctl` | Media playback control (`play/pause`, `next`, `previous`) |
 | `fastfetch` | System summary on terminal startup |
 | `lsd` | Icon-enabled `ls` replacement |
 | `fzf` | Interactive folder browser in Wallpaper Picker |

@@ -21,9 +21,14 @@ REQUIRED_PKGS=(
   gawk
   util-linux
   stow
+  brightnessctl # screen backlight brightness control
+  wireplumber   # provides wpctl for volume and mute control
 )
 
 RECOMMENDED_PKGS=(
+  pipewire       # core audio server
+  pipewire-pulse # PulseAudio compatibility layer
+  playerctl      # media key playback control (play/pause, next, prev)
   fastfetch
   lsd
   fzf

@@ -26,6 +26,10 @@ SHORTCUTS=(
   "SUPER + SHIFT + \`         │ Open Workspace Jump (type any workspace number)"
   "SUPER + CTRL + \`          │ Move active window via Workspace Jump"
   "SUPER + SHIFT + B         │ Toggle bar (show / hide Quickshell bar)"
+  "Volume Up / Down          │ Adjust speaker volume (+5% / -5%, max 100%)"
+  "Audio Mute / Mic Mute     │ Toggle speaker mute / microphone mute"
+  "Brightness Up / Down      │ Adjust screen brightness (+5% / -5%)"
+  "Media Play / Next / Prev  │ Control media playback (playerctl)"
 )
 
 printf '%s\n' "${SHORTCUTS[@]}" | fuzzel --dmenu \
