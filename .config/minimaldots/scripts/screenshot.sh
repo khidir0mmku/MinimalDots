@@ -153,6 +153,27 @@ if ! command -v fuzzel >/dev/null 2>&1; then
   exit 0
 fi
 
+fuzzel_menu() {
+  local prompt="$1"
+  local lines="$2"
+  local width="$3"
+  shift 3
+  printf '%s\n' "$@" | fuzzel --dmenu --namespace fuzzel-screenshot --prompt "$prompt" --lines "$lines" --width "$width" || true
+}
+
+wait_fuzzel_closed() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    if command -v hyprctl >/dev/null 2>&1; then
+      hyprctl layers 2>/dev/null | grep -q "fuzzel" || break
+    else
+      pgrep -x fuzzel >/dev/null 2>&1 || break
+    fi
+    sleep 0.05
+  done
+  sleep 0.6
+}
+
 options=(
   "󰩭  Area"
   "󰹑  Full"
@@ -160,7 +181,7 @@ options=(
   "󰏫  Full (Edit)"
 )
 
-choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Screenshot ❯ " --lines "${#options[@]}" --width 26 || true)"
+choice="$(fuzzel_menu "Screenshot ❯ " "${#options[@]}" 26 "${options[@]}")"
 [[ -z "$choice" ]] && exit 0
 
 delay_options=(
@@ -170,7 +191,7 @@ delay_options=(
   "󰔟  10s"
 )
 
-delay_choice="$(printf '%s\n' "${delay_options[@]}" | fuzzel --dmenu --prompt "Delay (s) ❯ " --lines "${#delay_options[@]}" --width 26 || true)"
+delay_choice="$(fuzzel_menu "Delay (s) ❯ " "${#delay_options[@]}" 26 "${delay_options[@]}")"
 [[ -z "$delay_choice" ]] && exit 0
 
 case "$delay_choice" in
@@ -198,8 +219,8 @@ case "$delay_choice" in
     ;;
 esac
 
-# Beri jeda singkat agar menu Fuzzel benar-benar hilang dari layar sebelum grim mengambil gambar
-sleep 0.4
+# Tunggu layer Fuzzel benar-benar hilang dari compositor sebelum grim mengambil gambar
+wait_fuzzel_closed
 
 case "$choice" in
   "󰩭  Area")

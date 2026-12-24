@@ -165,6 +165,7 @@ hl.window_rule({ match = { title = "MinimalDots Script" }, center = true })
 -- 4. Layer rule blur kaca untuk Quickshell & Fuzzel (tanpa transisi agar menu tidak tertangkap screenshot)
 hl.layer_rule({ match = { namespace = "quickshell" }, blur = true, ignore_alpha = 0.1 })
 hl.layer_rule({ match = { namespace = "fuzzel" }, blur = true, ignore_alpha = 0, no_anim = true })
+hl.layer_rule({ match = { namespace = "fuzzel-screenshot" }, blur = true, ignore_alpha = 0, no_anim = true })
 
 -- 5. Decoration blur (lightweight for i5-7200U / 930MX) & smooth fast workspace animations
 hl.curve("smoothOut", {
