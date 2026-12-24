@@ -36,6 +36,12 @@ QtObject {
     property bool showMusicControls: true
     property bool musicGlow: true
     property bool showMuslimtify: true
+    property bool idleLockEnabled: true
+    property int idleLockMinutes: 5
+    property bool idleScreenOffEnabled: true
+    property int idleScreenOffMinutes: 10
+    property bool idleSuspendEnabled: true
+    property int idleSuspendMinutes: 15
     readonly property int batteryLowThreshold: 20
 
     readonly property bool isVertical: barPosition === "left" || barPosition === "right"
@@ -105,9 +111,28 @@ QtObject {
                 root.musicGlow = data.musicGlow;
             if (typeof data.showMuslimtify === "boolean")
                 root.showMuslimtify = data.showMuslimtify;
+            if (typeof data.idleLockEnabled === "boolean")
+                root.idleLockEnabled = data.idleLockEnabled;
+            if (typeof data.idleLockMinutes === "number")
+                root.idleLockMinutes = Math.max(1, Math.min(180, Math.round(data.idleLockMinutes)));
+            if (typeof data.idleScreenOffEnabled === "boolean")
+                root.idleScreenOffEnabled = data.idleScreenOffEnabled;
+            if (typeof data.idleScreenOffMinutes === "number")
+                root.idleScreenOffMinutes = Math.max(1, Math.min(180, Math.round(data.idleScreenOffMinutes)));
+            if (typeof data.idleSuspendEnabled === "boolean")
+                root.idleSuspendEnabled = data.idleSuspendEnabled;
+            if (typeof data.idleSuspendMinutes === "number")
+                root.idleSuspendMinutes = Math.max(1, Math.min(180, Math.round(data.idleSuspendMinutes)));
         } catch (e) {
             console.warn("MinimalDots: failed to load settings.json:", e);
         }
+    }
+
+    function applyIdleSettings() {
+        Quickshell.execDetached([
+            "sh", "-c",
+            "sleep 0.15; exec bash \"$HOME/.config/minimaldots/scripts/apply-idle.sh\""
+        ]);
     }
 
     function saveSettings() {
@@ -130,7 +155,13 @@ QtObject {
             showMusicTime: root.showMusicTime,
             showMusicControls: root.showMusicControls,
             musicGlow: root.musicGlow,
-            showMuslimtify: root.showMuslimtify
+            showMuslimtify: root.showMuslimtify,
+            idleLockEnabled: root.idleLockEnabled,
+            idleLockMinutes: root.idleLockMinutes,
+            idleScreenOffEnabled: root.idleScreenOffEnabled,
+            idleScreenOffMinutes: root.idleScreenOffMinutes,
+            idleSuspendEnabled: root.idleSuspendEnabled,
+            idleSuspendMinutes: root.idleSuspendMinutes
         };
         root._settingsFile.setText(JSON.stringify(data, null, 2) + "\n");
     }
@@ -155,6 +186,13 @@ QtObject {
         root.showMusicControls = true;
         root.musicGlow = true;
         root.showMuslimtify = true;
+        root.idleLockEnabled = true;
+        root.idleLockMinutes = 5;
+        root.idleScreenOffEnabled = true;
+        root.idleScreenOffMinutes = 10;
+        root.idleSuspendEnabled = true;
+        root.idleSuspendMinutes = 15;
         root.saveSettings();
+        root.applyIdleSettings();
     }
 }

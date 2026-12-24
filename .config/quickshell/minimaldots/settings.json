@@ -17,5 +17,11 @@
   "showMusicTime": true,
   "showMusicControls": true,
   "musicGlow": true,
-  "showMuslimtify": true
+  "showMuslimtify": true,
+  "idleLockEnabled": true,
+  "idleLockMinutes": 5,
+  "idleScreenOffEnabled": true,
+  "idleScreenOffMinutes": 10,
+  "idleSuspendEnabled": true,
+  "idleSuspendMinutes": 15
 }

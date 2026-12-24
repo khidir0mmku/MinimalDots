@@ -21,6 +21,7 @@ USER_FILES=(
   ".config/starship.toml"
   ".config/fastfetch/config.jsonc"
   ".config/hypr/hyprlock-colors.conf"
+  ".config/hypr/hypridle.conf"
 )
 
 BACKUP_DIR="$(mktemp -d)"

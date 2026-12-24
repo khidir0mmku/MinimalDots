@@ -26,6 +26,7 @@ FloatingWindow {
     property bool bluetoothExpanded: true
     property bool batteryExpanded: true
     property bool muslimtifyExpanded: false
+    property bool idleExpanded: false
     property bool actionsExpanded: true
 
     // --- Tree Node component (expandable/collapsible with branch guide) ---
@@ -163,6 +164,83 @@ FloatingWindow {
         }
     }
 
+    // --- Minutes stepper row component ---
+    component MinutesRow: RowLayout {
+        id: mRow
+        property string label: ""
+        property int value: 5
+        property int minValue: 1
+        property int maxValue: 180
+        property bool enabledRow: true
+        signal valueEdited(int newValue)
+
+        Layout.fillWidth: true
+        spacing: 6
+        opacity: enabledRow ? 1.0 : 0.45
+
+        readonly property bool canDec: enabledRow && value > minValue
+        readonly property bool canInc: enabledRow && value < maxValue
+
+        Text {
+            text: mRow.label
+            color: Theme.muted
+            font.family: Theme.font
+            font.pixelSize: 11
+            Layout.fillWidth: true
+        }
+
+        Rectangle {
+            implicitWidth: 26
+            implicitHeight: 22
+            radius: 6
+            color: Theme.surface
+            opacity: mRow.canDec ? 1.0 : 0.4
+            Text {
+                anchors.centerIn: parent
+                text: "-"
+                color: mRow.canDec ? Theme.fg : Theme.muted
+                font.family: Theme.font
+                font.pixelSize: 13
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: mRow.canDec
+                cursorShape: mRow.canDec ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: mRow.valueEdited(Math.max(mRow.minValue, mRow.value - (mRow.value > 10 ? 5 : 1)))
+            }
+        }
+
+        Text {
+            text: mRow.value + " min"
+            color: Theme.primary
+            font.family: Theme.font
+            font.pixelSize: 11
+            Layout.preferredWidth: 48
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Rectangle {
+            implicitWidth: 26
+            implicitHeight: 22
+            radius: 6
+            color: Theme.surface
+            opacity: mRow.canInc ? 1.0 : 0.4
+            Text {
+                anchors.centerIn: parent
+                text: "+"
+                color: mRow.canInc ? Theme.fg : Theme.muted
+                font.family: Theme.font
+                font.pixelSize: 13
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: mRow.canInc
+                cursorShape: mRow.canInc ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: mRow.valueEdited(Math.min(mRow.maxValue, mRow.value + (mRow.value >= 10 ? 5 : 1)))
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 18
@@ -212,7 +290,7 @@ FloatingWindow {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        const anyCollapsed = !(win.barExpanded && win.hugExpanded && win.modulesExpanded && win.clockExpanded && win.dateExpanded && win.musicExpanded && win.wifiExpanded && win.bluetoothExpanded && win.batteryExpanded && win.muslimtifyExpanded && win.actionsExpanded);
+                        const anyCollapsed = !(win.barExpanded && win.hugExpanded && win.modulesExpanded && win.clockExpanded && win.dateExpanded && win.musicExpanded && win.wifiExpanded && win.bluetoothExpanded && win.batteryExpanded && win.muslimtifyExpanded && win.idleExpanded && win.actionsExpanded);
                         win.barExpanded = anyCollapsed;
                         win.hugExpanded = anyCollapsed;
                         win.modulesExpanded = anyCollapsed;
@@ -223,6 +301,7 @@ FloatingWindow {
                         win.bluetoothExpanded = anyCollapsed;
                         win.batteryExpanded = anyCollapsed;
                         win.muslimtifyExpanded = anyCollapsed;
+                        win.idleExpanded = anyCollapsed;
                         win.actionsExpanded = anyCollapsed;
                     }
                 }
@@ -698,6 +777,84 @@ FloatingWindow {
                                     Theme.showMuslimtify = !Theme.showMuslimtify;
                                     Theme.saveSettings();
                                 }
+                            }
+                        }
+                    }
+
+                    // --- Node: idle (auto-lock / screen-off / auto-suspend) ---
+                    TreeNode {
+                        label: "idle"
+                        icon: "󰒲"
+                        meta: {
+                            const parts = [];
+                            if (Theme.idleLockEnabled) parts.push("L:" + Theme.idleLockMinutes + "m");
+                            if (Theme.idleScreenOffEnabled) parts.push("S:" + Theme.idleScreenOffMinutes + "m");
+                            if (Theme.idleSuspendEnabled) parts.push("Z:" + Theme.idleSuspendMinutes + "m");
+                            return parts.length > 0 ? parts.join(" · ") : "OFF";
+                        }
+                        expanded: win.idleExpanded
+                        onHeaderClicked: win.idleExpanded = !win.idleExpanded
+
+                        ToggleRow {
+                            label: "Auto Lock"
+                            checked: Theme.idleLockEnabled
+                            onToggled: {
+                                Theme.idleLockEnabled = !Theme.idleLockEnabled;
+                                Theme.saveSettings();
+                                Theme.applyIdleSettings();
+                            }
+                        }
+
+                        MinutesRow {
+                            label: "Lock after"
+                            value: Theme.idleLockMinutes
+                            enabledRow: Theme.idleLockEnabled
+                            onValueEdited: newValue => {
+                                Theme.idleLockMinutes = newValue;
+                                Theme.saveSettings();
+                                Theme.applyIdleSettings();
+                            }
+                        }
+
+                        ToggleRow {
+                            label: "Screen Off (DPMS)"
+                            checked: Theme.idleScreenOffEnabled
+                            onToggled: {
+                                Theme.idleScreenOffEnabled = !Theme.idleScreenOffEnabled;
+                                Theme.saveSettings();
+                                Theme.applyIdleSettings();
+                            }
+                        }
+
+                        MinutesRow {
+                            label: "Screen off after"
+                            value: Theme.idleScreenOffMinutes
+                            enabledRow: Theme.idleScreenOffEnabled
+                            onValueEdited: newValue => {
+                                Theme.idleScreenOffMinutes = newValue;
+                                Theme.saveSettings();
+                                Theme.applyIdleSettings();
+                            }
+                        }
+
+                        ToggleRow {
+                            label: "Auto Suspend"
+                            checked: Theme.idleSuspendEnabled
+                            onToggled: {
+                                Theme.idleSuspendEnabled = !Theme.idleSuspendEnabled;
+                                Theme.saveSettings();
+                                Theme.applyIdleSettings();
+                            }
+                        }
+
+                        MinutesRow {
+                            label: "Suspend after"
+                            value: Theme.idleSuspendMinutes
+                            enabledRow: Theme.idleSuspendEnabled
+                            onValueEdited: newValue => {
+                                Theme.idleSuspendMinutes = newValue;
+                                Theme.saveSettings();
+                                Theme.applyIdleSettings();
                             }
                         }
                     }
