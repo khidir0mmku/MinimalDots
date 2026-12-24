@@ -20,11 +20,12 @@ SHORTCUTS=(
   "SUPER + V                 │ Open Clipboard History menu (Fuzzel)"
   "Print                     │ Open Screenshot menu (Area, Fullscreen, Edit in Satty)"
   "SHIFT + Print             │ Toggle Screen Recorder (Area / Fullscreen, optional audio)"
+  "SUPER + 1..9/0            │ Switch to workspace 1–10"
   "SUPER + SHIFT + 1..9/0    │ Move active window to workspace 1–10"
   "SUPER + \` then 1..9/0     │ Switch to workspace 11–20 (+ SHIFT to move window)"
   "SUPER + SHIFT + \`         │ Open Workspace Jump (type any workspace number)"
   "SUPER + CTRL + \`          │ Move active window via Workspace Jump"
-  "SUPER + SHIFT + B         │ Toggle bar (runs ~/.local/bin/toggle-bar.sh)"
+  "SUPER + SHIFT + B         │ Toggle bar (show / hide Quickshell bar)"
 )
 
 printf '%s\n' "${SHORTCUTS[@]}" | fuzzel --dmenu \

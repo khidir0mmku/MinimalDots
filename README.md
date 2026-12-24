@@ -122,17 +122,18 @@ Whenever new commits land on `origin/main`, an **update icon (`󰚰`)** appears 
 
 | Shortcut | Action |
 | :--- | :--- |
-| `SUPER + S` | Open **MinimalDots Scripts Menu** (Screenshot, Screen Recorder, Wallpaper Picker, Dark/Light Mode, Workspace Jump, Clipboard, Wi-Fi, Bluetooth, Install/Update, Shortcuts, Power Menu) |
+| `SUPER + S` | Open **MinimalDots Scripts Menu** (Screenshot, Screen Recorder, Wallpaper Picker, Dark/Light Mode, Toggle Bar, Workspace Jump, Clipboard, Wi-Fi, Bluetooth, Install/Update, Shortcuts, Power Menu) |
 | `SUPER + /` | Open searchable **Keyboard Shortcuts** cheat sheet (Fuzzel) |
 | `SUPER + V` | Open **Clipboard History** (`fuzzel` + `cliphist`) |
 | `Print` | Open **Screenshot** menu (Area, Fullscreen, Edit in Satty) |
 | `SHIFT + Print` | Toggle **Screen Recorder** (Area / Fullscreen, optional audio) |
-| `SUPER + SHIFT + B` | Toggle bar (calls `~/.local/bin/toggle-bar.sh` if present) |
+| `SUPER + SHIFT + B` | Toggle bar (show / hide Quickshell bar via `toggle-bar.sh`) |
 
 ### Workspaces
 
 | Shortcut | Action |
 | :--- | :--- |
+| `SUPER + 1..9/0` | Switch to workspace 1–10 |
 | `SUPER + SHIFT + 1..9/0` | Move active window to workspace 1–10 |
 | `SUPER + `` ` `` then `1..9/0` | Switch to workspace 11–20 (`+ SHIFT` to move window) |
 | `SUPER + SHIFT + `` ` `` | Open **Workspace Jump** (type any number; suggests 1–30) |
@@ -383,6 +384,7 @@ minimaldots/
     │   ├── screenshot.sh
     │   ├── shortcuts.sh
     │   ├── theme-mode.sh
+    │   ├── toggle-bar.sh
     │   ├── wallpaper-picker.sh
     │   ├── wifi-menu.sh
     │   └── workspace-jump.sh

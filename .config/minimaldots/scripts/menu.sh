@@ -11,6 +11,7 @@ MENU_ITEMS=(
   "󰑋  Screen Recorder|screen-record.sh|direct"
   "󰸉  Wallpaper Picker|wallpaper-picker.sh|tty"
   "󰔎  Dark / Light Mode|theme-mode.sh|tty"
+  "󰍜  Toggle Bar|toggle-bar.sh|direct"
   "󰍹  Workspace Jump|workspace-jump.sh|direct"
   "󰅍  Clipboard|clipboard.sh|direct"
   "󰤨  Wi-Fi Menu|wifi-menu.sh|direct"

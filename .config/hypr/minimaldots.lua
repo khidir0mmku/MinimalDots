@@ -93,14 +93,16 @@ hl.bind("SUPER + SHIFT + asciitilde", hl.dsp.exec_cmd("bash " .. os.getenv("HOME
 pcall(hl.unbind, "SUPER + CTRL + grave")
 hl.bind("SUPER + CTRL + grave", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/workspace-jump.sh --move"))
 pcall(hl.unbind, "SUPER + SHIFT + B")
-hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/toggle-bar.sh"))
+hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/toggle-bar.sh"))
 pcall(hl.unbind, "Print")
 hl.bind("Print", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/screenshot.sh"))
 pcall(hl.unbind, "SHIFT + Print")
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/dots/minimaldots/.config/minimaldots/scripts/screen-record.sh"))
 
--- 2a. Move window ke workspace 1-10 (SUPER + SHIFT + 1-9/0)
+-- 2a. Pindah & move window ke workspace 1-10 (SUPER + 1-9/0 & SUPER + SHIFT + 1-9/0)
 for i, key in ipairs({ "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }) do
+  pcall(hl.unbind, "SUPER + " .. key)
+  hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
   pcall(hl.unbind, "SUPER + SHIFT + " .. key)
   hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i, follow = true }))
 end
