@@ -739,20 +739,39 @@ ShellRoot {
                 right: Theme.barPosition === "right" ? (Theme.marginTop + Theme.barThickness) : 0
             }
 
-            implicitWidth: Theme.isVertical ? 300 : 460
-            implicitHeight: Theme.isVertical ? 64 : 30
+            property bool edgeSwitching: false
+
+            Timer {
+                id: edgeResetTimer
+                interval: 16
+                repeat: false
+                onTriggered: notchWin.edgeSwitching = false
+            }
+
+            Connections {
+                target: Theme
+                function onBarPositionChanged() {
+                    if (notifDrop.shown) {
+                        notchWin.edgeSwitching = true;
+                        edgeResetTimer.restart();
+                    }
+                }
+            }
+
+            implicitWidth: Theme.isVertical ? (notifDrop.maxSideWidth + 16) : 460
+            implicitHeight: Theme.isVertical ? (notifDrop.sideHeight + (notifDrop.filletSize * 2)) : (notifDrop.maxDropHeight + 2)
             color: "transparent"
-            visible: notifDrop.shown
+            visible: notifDrop.shown && !notchWin.edgeSwitching
 
             NotifNotch {
                 id: notifDrop
                 edge: Theme.barPosition
-                anchors.top: Theme.barPosition === "top" ? parent.top : undefined
-                anchors.bottom: Theme.barPosition === "bottom" ? parent.bottom : undefined
-                anchors.left: Theme.barPosition === "left" ? parent.left : undefined
-                anchors.right: Theme.barPosition === "right" ? parent.right : undefined
-                anchors.horizontalCenter: Theme.isVertical ? undefined : parent.horizontalCenter
-                anchors.verticalCenter: Theme.isVertical ? parent.verticalCenter : undefined
+                x: Theme.barPosition === "left"
+                    ? 0
+                    : (Theme.barPosition === "right" ? (parent.width - width) : ((parent.width - width) / 2))
+                y: Theme.barPosition === "top"
+                    ? 0
+                    : (Theme.barPosition === "bottom" ? (parent.height - height) : ((parent.height - height) / 2))
                 controller: notifCenter
             }
         }

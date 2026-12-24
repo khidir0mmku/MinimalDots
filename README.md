@@ -19,15 +19,21 @@
 
 ## 1. Showcase
 
-| Desktop Preview | Vertical Bar (Left / Right) |
-| :---: | :---: |
-| ![Desktop Preview](asset/preview.png) | ![Vertical Bar](asset/bar-vertical.png) |
+### Theme Comparison — Dark vs. Light
 
 | Dark Mode (Wallpaper-Synced) | Light Mode (Wallpaper-Synced) |
 | :---: | :---: |
 | ![Dark Mode](asset/theme-dark.png) | ![Light Mode](asset/theme-light.png) |
 
-| Screen Hug Frame & Notification Notch | Settings GUI |
+### Bar Orientation — Horizontal vs. Vertical
+
+| Horizontal Bar | Vertical Bar |
+| :---: | :---: |
+| ![Horizontal Bar](asset/preview.png) | ![Vertical Bar](asset/bar-vertical.png) |
+
+### Signature Features
+
+| Screen Hug Frame & Notification Notch | Built-in Settings GUI |
 | :---: | :---: |
 | ![Screen Hug Frame & Notification Notch](asset/screen-hug-notch.png) | ![Settings GUI](asset/settings-gui.png) |
 
@@ -35,22 +41,51 @@
 | :---: |
 | ![Muslimtify Panel](asset/muslimtify.png) |
 
-### More Showcase Slots *(Coming Soon)*
+### Upcoming Showcase Comparisons *(Separate Images — Ready to Fill)*
 
-> Drop the matching files into `asset/` (see [`asset/README.md`](asset/README.md)), then replace each placeholder with its image link (`![Title](asset/filename.png)`).
+> Drop each file into `asset/` (see [`asset/README.md`](asset/README.md)), then replace its cell text with `![Title](asset/filename.png)`.
 
-| Slot | Suggested Shot | Planned File |
-| :--- | :--- | :--- |
-| **Workspace `99999999`** | Infinite Workspaces\* in action (jumping straight to WS `99999999`) | `asset/workspace-99999999.png` |
-| **Workspace Scroll & Clamp** | Many occupied workspaces scrolling cleanly without hitting other widgets | `asset/workspaces-scroll.png` |
-| **Floating vs. Docked Bar** | Side-by-side floating pill bar and full-width docked bar | `asset/bar-floating-docked.png` |
-| **4-Edge Bar Layouts** | Bar placed on Left, Right, Top, and Bottom | `asset/bar-4-edges.png` |
-| **Music Widget & Glow** | Center music widget with album art glow, time, and controls | `asset/music-widget.png` |
-| **Fuzzel Menus** | Scripts menu, Wi-Fi, Bluetooth, Clipboard & Notification History | `asset/menus.png` |
-| **Power Profile & Stats** | Battery click menu showing power profile and system stats | `asset/power-profile-menu.png` |
-| **Screenshot Menu** | Clean 2-step menu (`Area`, `Full`, `Area (Edit)`, `Full (Edit)` + Delay) | `asset/screenshot-menu.png` |
-| **Wallpaper Picker** | Interactive `fzf` picker with live image preview | `asset/wallpaper-picker.png` |
-| **Hyprlock** | Minimalist wallpaper-synced lock screen | `asset/hyprlock.png` |
+#### Infinite Workspaces\* — Overflow Scroll vs. Workspace `99999999`
+
+| Many Workspaces (Clamp & Scroll) | Jump Straight to WS `99999999` |
+| :---: | :---: |
+| `asset/workspaces-scroll.png` | `asset/workspace-99999999.png` |
+
+#### Bar Style — Floating vs. Docked
+
+| Floating Bar (Pill) | Docked Bar (Full-Edge) |
+| :---: | :---: |
+| `asset/bar-floating.png` | `asset/bar-docked.png` |
+
+#### 4-Edge Bar — Every Edge of the Screen
+
+| Top Bar | Bottom Bar |
+| :---: | :---: |
+| `asset/bar-top.png` | `asset/bar-bottom.png` |
+
+| Left Bar | Right Bar |
+| :---: | :---: |
+| `asset/bar-left.png` | `asset/bar-right.png` |
+
+#### Notification Notch — Horizontal vs. Vertical
+
+| Horizontal Notch (Top / Bottom) | Vertical Notch (Left / Right) |
+| :---: | :---: |
+| ![Horizontal Notch](asset/screen-hug-notch.png) | `asset/notif-vertical.png` |
+
+#### Unique Modules & Menus
+
+| Music Widget & Album Art Glow | Power Profile & System Stats |
+| :---: | :---: |
+| `asset/music-widget.png` | `asset/power-profile-menu.png` |
+
+| 2-Step Screenshot Menu (+ Delay) | Fuzzel Menus (Wi-Fi / BT / Clipboard) |
+| :---: | :---: |
+| `asset/screenshot-menu.png` | `asset/menus.png` |
+
+| Wallpaper Picker (`fzf` + Preview) | Hyprlock (Wallpaper-Synced) |
+| :---: | :---: |
+| `asset/wallpaper-picker.png` | `asset/hyprlock.png` |
 
 ---
 
