@@ -14,6 +14,7 @@ SHORTCUTS=(
   "SUPER + Q                 │ Close active window"
   "SUPER + W                 │ Toggle floating mode (auto-sized & centered)"
   "SUPER + Left Click (drag) │ Move active window"
+  "SUPER + Right Click (drag)│ Resize active window (or drag border)"
   "SUPER + S                 │ Open MinimalDots Scripts Menu"
   "SUPER + /                 │ Open this Keyboard Shortcuts menu"
   "SUPER + L                 │ Lock screen (Hyprlock)"

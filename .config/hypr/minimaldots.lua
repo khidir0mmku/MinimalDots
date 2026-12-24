@@ -76,6 +76,8 @@ hl.bind("SUPER + W", function()
 end)
 pcall(hl.unbind, "SUPER + mouse:272")
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+pcall(hl.unbind, "SUPER + mouse:273")
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 pcall(hl.unbind, "SUPER + S")
 hl.bind("SUPER + S", hl.dsp.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/minimaldots/scripts/menu.sh"))
 pcall(hl.unbind, "SUPER + slash")
@@ -196,6 +198,9 @@ hl.config({
   general = {
     gaps_in = 4,          -- jarak antar window (default Hyprland: 5)
     gaps_out = 8,         -- jarak antara window dan pinggir layar (default Hyprland: 20)
+    resize_on_border = true,
+    extend_border_grab_area = 15,
+    hover_icon_on_border = true,
   },
   animations = {
     enabled = true,
