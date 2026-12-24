@@ -518,28 +518,41 @@ ShellRoot {
                         }
 
                         // Battery indicator
-                        GridLayout {
+                        Item {
                             visible: Theme.showBattery
                             Layout.alignment: Qt.AlignCenter
-                            flow: Theme.isVertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
-                            columnSpacing: Theme.isVertical ? 0 : 4
-                            rowSpacing: Theme.isVertical ? 1 : 0
+                            implicitWidth: batteryRow.implicitWidth
+                            implicitHeight: batteryRow.implicitHeight
 
-                            Text {
-                                Layout.alignment: Qt.AlignCenter
-                                text: rightBar.batteryIcon
-                                color: rightBar.isBatteryLow ? Theme.danger : Theme.fg
-                                font.family: Theme.font
-                                font.pixelSize: 13
+                            GridLayout {
+                                id: batteryRow
+                                anchors.centerIn: parent
+                                flow: Theme.isVertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
+                                columnSpacing: Theme.isVertical ? 0 : 4
+                                rowSpacing: Theme.isVertical ? 1 : 0
+
+                                Text {
+                                    Layout.alignment: Qt.AlignCenter
+                                    text: rightBar.batteryIcon
+                                    color: rightBar.isBatteryLow ? Theme.danger : Theme.fg
+                                    font.family: Theme.font
+                                    font.pixelSize: 13
+                                }
+
+                                Text {
+                                    visible: Theme.showBatteryLabel
+                                    Layout.alignment: Qt.AlignCenter
+                                    text: rightBar.batteryPercent
+                                    color: rightBar.isBatteryLow ? Theme.danger : Theme.fg
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.isVertical ? 9 : 11
+                                }
                             }
 
-                            Text {
-                                visible: Theme.showBatteryLabel
-                                Layout.alignment: Qt.AlignCenter
-                                text: rightBar.batteryPercent
-                                color: rightBar.isBatteryLow ? Theme.danger : Theme.fg
-                                font.family: Theme.font
-                                font.pixelSize: Theme.isVertical ? 9 : 11
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/minimaldots/scripts/power-profile-menu.sh"])
                             }
                         }
 
