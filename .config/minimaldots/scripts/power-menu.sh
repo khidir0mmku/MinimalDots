@@ -3,17 +3,21 @@ set -euo pipefail
 
 options=(
   "󰌾  Lock"
+  "󰜉  Restart"
   "󰐥  Shutdown"
   "󰍃  Logout"
   "󰤄  Sleep"
 )
 
-choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Power ❯ " --lines 4 --width 24 || true)"
+choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Power ❯ " --lines "${#options[@]}" --width 24 || true)"
 [[ -z "$choice" ]] && exit 0
 
 case "$choice" in
   *"Lock"*)
     hyprlock
+    ;;
+  *"Restart"*|*"Reboot"*)
+    systemctl reboot
     ;;
   *"Shutdown"*)
     systemctl poweroff

@@ -167,7 +167,7 @@ Whenever new commits land on `origin/main`, an **update icon (`󰚰`)** appears 
 | **Volume icon** | Open `pavucontrol` |
 | **Update icon (`󰚰`)** | Appears when `origin/main` has new commits; click to run `update.sh` in Kitty |
 | **Settings icon (`󰒓`)** | Open / close **MinimalDots Settings** |
-| **Power icon (`󰐥`)** | Open Power Menu (**Lock**, **Shutdown**, **Logout**, **Sleep**) |
+| **Power icon (`󰐥`)** | Open Power Menu (**Lock**, **Restart**, **Shutdown**, **Logout**, **Sleep**) |
 
 ---
 
