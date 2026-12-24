@@ -154,39 +154,64 @@ if ! command -v fuzzel >/dev/null 2>&1; then
 fi
 
 options=(
-  "󰩭  Area (Save & Copy)"
-  "󰹑  Fullscreen (Save & Copy)"
-  "󰔟  Fullscreen (3s Delay)"
-  "󰔟  Fullscreen (5s Delay)"
-  "󰏫  Area (Edit in Satty)"
-  "󰹑  Fullscreen (Edit in Satty)"
+  "󰩭  Area"
+  "󰹑  Full"
+  "󰏫  Area (Edit)"
+  "󰏫  Full (Edit)"
 )
 
-choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Screenshot ❯ " --lines "${#options[@]}" --width 34 || true)"
+choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu --prompt "Screenshot ❯ " --lines "${#options[@]}" --width 26 || true)"
 [[ -z "$choice" ]] && exit 0
+
+delay_options=(
+  "󰔟  No Delay"
+  "󰔟  3s"
+  "󰔟  5s"
+  "󰔟  10s"
+)
+
+delay_choice="$(printf '%s\n' "${delay_options[@]}" | fuzzel --dmenu --prompt "Delay (s) ❯ " --lines "${#delay_options[@]}" --width 26 || true)"
+[[ -z "$delay_choice" ]] && exit 0
+
+case "$delay_choice" in
+  "󰔟  No Delay"|0|0s|no|No|NO|n|N|tidak|Tidak|TIDAK)
+    DELAY=0
+    ;;
+  "󰔟  3s")
+    DELAY=3
+    ;;
+  "󰔟  5s")
+    DELAY=5
+    ;;
+  "󰔟  10s")
+    DELAY=10
+    ;;
+  *)
+    custom_delay="${delay_choice%s}"
+    custom_delay="${custom_delay// /}"
+    if [[ "$custom_delay" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+      DELAY="$custom_delay"
+    else
+      notify critical "Invalid delay: '$delay_choice'. Use seconds (e.g. 3 or 1.5)."
+      exit 1
+    fi
+    ;;
+esac
 
 # Beri jeda singkat agar menu Fuzzel benar-benar hilang dari layar sebelum grim mengambil gambar
 sleep 0.4
 
 case "$choice" in
-  "󰩭  Area (Save & Copy)")
+  "󰩭  Area")
     capture_save_copy area
     ;;
-  "󰹑  Fullscreen (Save & Copy)")
+  "󰹑  Full")
     capture_save_copy full
     ;;
-  "󰔟  Fullscreen (3s Delay)")
-    DELAY=3
-    capture_save_copy full
-    ;;
-  "󰔟  Fullscreen (5s Delay)")
-    DELAY=5
-    capture_save_copy full
-    ;;
-  "󰏫  Area (Edit in Satty)")
+  "󰏫  Area (Edit)")
     capture_satty area
     ;;
-  "󰹑  Fullscreen (Edit in Satty)")
+  "󰏫  Full (Edit)")
     capture_satty full
     ;;
 esac
