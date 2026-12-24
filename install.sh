@@ -141,17 +141,43 @@ backup_conflicts
 
 echo ""
 if [[ "$DRY_RUN" == true ]]; then
-  echo "==> Previewing GNU Stow..."
+  echo "==> Previewing unlink & GNU Stow..."
+  stow --no --delete --verbose --dir="$PARENT_DIR" --target="$HOME" "$PKG_NAME" 2>/dev/null || true
   stow --no --restow --verbose --dir="$PARENT_DIR" --target="$HOME" "$PKG_NAME"
+  if [[ "$(basename "$PARENT_DIR")" == "dots" ]]; then
+    echo "  [DRY]  Would write $PARENT_DIR/README.md"
+  fi
   exit 0
 fi
 
+echo "==> Unlinking existing Stow symlinks (if any)..."
+stow --delete --verbose --dir="$PARENT_DIR" --target="$HOME" "$PKG_NAME" 2>/dev/null || true
+
+echo ""
 echo "==> Linking configs with GNU Stow..."
 stow --restow --verbose --dir="$PARENT_DIR" --target="$HOME" "$PKG_NAME"
 
+if [[ "$(basename "$PARENT_DIR")" == "dots" ]]; then
+  cat >"$PARENT_DIR/README.md" <<'EOF'
+# MinimalDots — Important Directory
+
+This folder is created and managed by **MinimalDots**.
+
+**Do not delete or move this folder!**  
+Your desktop configuration files in `~/.config/` are symlinked here via GNU Stow. Removing or renaming this folder will break your MinimalDots setup.
+
+To update MinimalDots, run:
+
+```bash
+cd ~/dots/minimaldots && ./update.sh
+```
+EOF
+  echo "  [OK]   Wrote $PARENT_DIR/README.md"
+fi
+
 echo ""
 echo "==> Setting executable permissions on scripts..."
-chmod +x "$REPO_DIR/install.sh" "$REPO_DIR/update.sh" "$REPO_DIR/install-deps.sh" "$REPO_DIR/migrate-to-stow.sh" 2>/dev/null || true
+chmod +x "$REPO_DIR/install.sh" "$REPO_DIR/update.sh" "$REPO_DIR/install-deps.sh" 2>/dev/null || true
 chmod +x "$REPO_DIR/.config/minimaldots/scripts/"*.sh 2>/dev/null || true
 chmod +x "$REPO_DIR/.config/quickshell/minimaldots/plugins/muslimtify/scripts/"*.sh 2>/dev/null || true
 echo "  [OK]   Scripts are executable."
