@@ -26,9 +26,14 @@ case "$choice" in
     hyprctl dispatch "hl.dsp.exit()" || loginctl terminate-session "${XDG_SESSION_ID:-}"
     ;;
   *"Sleep"*)
-    if command -v hyprlock >/dev/null 2>&1; then
-      pidof hyprlock >/dev/null 2>&1 || (nohup hyprlock >/dev/null 2>&1 &)
-      sleep 0.3
+    if ! pidof hypridle >/dev/null 2>&1 && command -v hyprlock >/dev/null 2>&1; then
+      if ! pidof hyprlock >/dev/null 2>&1; then
+        nohup hyprlock >/dev/null 2>&1 &
+        for _ in $(seq 1 15); do
+          pidof hyprlock >/dev/null 2>&1 && break
+          sleep 0.1
+        done
+      fi
     fi
     systemctl suspend
     ;;

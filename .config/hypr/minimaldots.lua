@@ -203,6 +203,8 @@ hl.config({
   misc = {
     float_force_onscreen = true,
     new_float_force_onscreen = true,
+    mouse_move_enables_dpms = true,
+    key_press_enables_dpms = true,
   },
   decoration = {
     rounding = 10,
