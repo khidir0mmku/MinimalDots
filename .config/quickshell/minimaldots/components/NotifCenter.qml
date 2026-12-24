@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Notifications
 
 QtObject {
@@ -10,6 +11,21 @@ QtObject {
     property string appName: ""
     property int urgency: NotificationUrgency.Normal
     property var currentNotif: null
+
+    function _recordHistory(appName, summary, body, urgency) {
+        if (appName === "MinimalDots Notifications") {
+            return;
+        }
+        Quickshell.execDetached([
+            "bash",
+            Quickshell.env("HOME") + "/.config/minimaldots/scripts/notifications.sh",
+            "--record",
+            appName,
+            summary,
+            body,
+            String(urgency)
+        ]);
+    }
 
     function dismiss() {
         root._hideTimer.stop();
@@ -47,6 +63,7 @@ QtObject {
             root.body = (notification.body || "").replace(/\s+/g, " ").trim();
             root.urgency = notification.urgency;
             root.active = true;
+            root._recordHistory(root.appName, root.summary, root.body, root.urgency);
 
             root._hideTimer.interval = (notification.urgency === NotificationUrgency.Critical) ? 7000 : 4500;
             root._hideTimer.restart();

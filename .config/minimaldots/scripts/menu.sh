@@ -14,6 +14,7 @@ MENU_ITEMS=(
   "󰍜  Toggle Bar|toggle-bar.sh|direct"
   "󰍹  Workspace Jump|workspace-jump.sh|direct"
   "󰅍  Clipboard|clipboard.sh|direct"
+  "󰂚  Notifications|notifications.sh|direct"
   "󰤨  Wi-Fi Menu|wifi-menu.sh|direct"
   "󰂯  Bluetooth Menu|bluetooth-menu.sh|direct"
   "󰏗  Install Dependencies|../../../install-deps.sh|tty-hold"
