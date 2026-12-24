@@ -15,7 +15,14 @@ SCREEN_OFF_MIN=10
 SUSPEND_ENABLED=true
 SUSPEND_MIN=15
 
-if [[ -f "$SETTINGS_FILE" ]]; then
+if [[ "${1:-}" == "--values" && $# -ge 7 ]]; then
+  LOCK_ENABLED="$2"
+  LOCK_MIN="$3"
+  SCREEN_OFF_ENABLED="$4"
+  SCREEN_OFF_MIN="$5"
+  SUSPEND_ENABLED="$6"
+  SUSPEND_MIN="$7"
+elif [[ -f "$SETTINGS_FILE" ]]; then
   if command -v jq >/dev/null 2>&1; then
     LOCK_ENABLED="$(jq -r 'if has("idleLockEnabled") then .idleLockEnabled else true end' "$SETTINGS_FILE")"
     LOCK_MIN="$(jq -r 'if (.idleLockMinutes | type) == "number" then .idleLockMinutes else 5 end' "$SETTINGS_FILE")"

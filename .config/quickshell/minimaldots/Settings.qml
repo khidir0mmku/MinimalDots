@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 
@@ -28,6 +29,96 @@ FloatingWindow {
     property bool muslimtifyExpanded: false
     property bool idleExpanded: false
     property bool actionsExpanded: true
+
+    // Idle settings stored directly in settings.json so they work even if
+    // update.sh preserved an older Theme.qml (for Matugen colors).
+    property bool idleLockEnabled: true
+    property int idleLockMinutes: 5
+    property bool idleScreenOffEnabled: true
+    property int idleScreenOffMinutes: 10
+    property bool idleSuspendEnabled: true
+    property int idleSuspendMinutes: 15
+
+    FileView {
+        id: idleSettingsFile
+        path: Quickshell.shellPath("settings.json")
+        blockLoading: true
+        onLoaded: win.loadIdleSettings(text())
+    }
+
+    Component.onCompleted: win.loadIdleSettings(idleSettingsFile.text())
+
+    function loadIdleSettings(raw) {
+        try {
+            const trimmed = (raw || "").trim();
+            if (!trimmed) return;
+            const data = JSON.parse(trimmed);
+            if (typeof data.idleLockEnabled === "boolean")
+                win.idleLockEnabled = data.idleLockEnabled;
+            if (typeof data.idleLockMinutes === "number" && !isNaN(data.idleLockMinutes))
+                win.idleLockMinutes = Math.max(1, Math.min(180, Math.round(data.idleLockMinutes)));
+            if (typeof data.idleScreenOffEnabled === "boolean")
+                win.idleScreenOffEnabled = data.idleScreenOffEnabled;
+            if (typeof data.idleScreenOffMinutes === "number" && !isNaN(data.idleScreenOffMinutes))
+                win.idleScreenOffMinutes = Math.max(1, Math.min(180, Math.round(data.idleScreenOffMinutes)));
+            if (typeof data.idleSuspendEnabled === "boolean")
+                win.idleSuspendEnabled = data.idleSuspendEnabled;
+            if (typeof data.idleSuspendMinutes === "number" && !isNaN(data.idleSuspendMinutes))
+                win.idleSuspendMinutes = Math.max(1, Math.min(180, Math.round(data.idleSuspendMinutes)));
+        } catch (e) {
+            console.warn("MinimalDots: failed to read idle settings:", e);
+        }
+    }
+
+    function saveAndApplyIdle() {
+        // Mirror onto Theme if those properties exist in the loaded Theme.qml
+        try {
+            if ("idleLockEnabled" in Theme) Theme.idleLockEnabled = win.idleLockEnabled;
+            if ("idleLockMinutes" in Theme) Theme.idleLockMinutes = win.idleLockMinutes;
+            if ("idleScreenOffEnabled" in Theme) Theme.idleScreenOffEnabled = win.idleScreenOffEnabled;
+            if ("idleScreenOffMinutes" in Theme) Theme.idleScreenOffMinutes = win.idleScreenOffMinutes;
+            if ("idleSuspendEnabled" in Theme) Theme.idleSuspendEnabled = win.idleSuspendEnabled;
+            if ("idleSuspendMinutes" in Theme) Theme.idleSuspendMinutes = win.idleSuspendMinutes;
+        } catch (e) {}
+
+        // Merge into settings.json directly so older Theme.qml won't drop idle keys
+        let data = {};
+        try {
+            const trimmed = (idleSettingsFile.text() || "").trim();
+            if (trimmed) data = JSON.parse(trimmed);
+        } catch (e) {
+            data = {};
+        }
+        data.idleLockEnabled = win.idleLockEnabled;
+        data.idleLockMinutes = win.idleLockMinutes;
+        data.idleScreenOffEnabled = win.idleScreenOffEnabled;
+        data.idleScreenOffMinutes = win.idleScreenOffMinutes;
+        data.idleSuspendEnabled = win.idleSuspendEnabled;
+        data.idleSuspendMinutes = win.idleSuspendMinutes;
+        idleSettingsFile.setText(JSON.stringify(data, null, 2) + "\n");
+
+        Quickshell.execDetached([
+            "bash",
+            Quickshell.env("HOME") + "/.config/minimaldots/scripts/apply-idle.sh",
+            "--values",
+            win.idleLockEnabled ? "true" : "false",
+            String(win.idleLockMinutes),
+            win.idleScreenOffEnabled ? "true" : "false",
+            String(win.idleScreenOffMinutes),
+            win.idleSuspendEnabled ? "true" : "false",
+            String(win.idleSuspendMinutes)
+        ]);
+    }
+
+    function resetIdleSettings() {
+        win.idleLockEnabled = true;
+        win.idleLockMinutes = 5;
+        win.idleScreenOffEnabled = true;
+        win.idleScreenOffMinutes = 10;
+        win.idleSuspendEnabled = true;
+        win.idleSuspendMinutes = 15;
+        win.saveAndApplyIdle();
+    }
 
     // --- Tree Node component (expandable/collapsible with branch guide) ---
     component TreeNode: ColumnLayout {
@@ -787,9 +878,9 @@ FloatingWindow {
                         icon: "󰒲"
                         meta: {
                             const parts = [];
-                            if (Theme.idleLockEnabled) parts.push("L:" + Theme.idleLockMinutes + "m");
-                            if (Theme.idleScreenOffEnabled) parts.push("S:" + Theme.idleScreenOffMinutes + "m");
-                            if (Theme.idleSuspendEnabled) parts.push("Z:" + Theme.idleSuspendMinutes + "m");
+                            if (win.idleLockEnabled) parts.push("L:" + win.idleLockMinutes + "m");
+                            if (win.idleScreenOffEnabled) parts.push("S:" + win.idleScreenOffMinutes + "m");
+                            if (win.idleSuspendEnabled) parts.push("Z:" + win.idleSuspendMinutes + "m");
                             return parts.length > 0 ? parts.join(" · ") : "OFF";
                         }
                         expanded: win.idleExpanded
@@ -797,64 +888,58 @@ FloatingWindow {
 
                         ToggleRow {
                             label: "Auto Lock"
-                            checked: Theme.idleLockEnabled
+                            checked: win.idleLockEnabled
                             onToggled: {
-                                Theme.idleLockEnabled = !Theme.idleLockEnabled;
-                                Theme.saveSettings();
-                                Theme.applyIdleSettings();
+                                win.idleLockEnabled = !win.idleLockEnabled;
+                                win.saveAndApplyIdle();
                             }
                         }
 
                         MinutesRow {
                             label: "Lock after"
-                            value: Theme.idleLockMinutes
-                            enabledRow: Theme.idleLockEnabled
+                            value: win.idleLockMinutes
+                            enabledRow: win.idleLockEnabled
                             onValueEdited: newValue => {
-                                Theme.idleLockMinutes = newValue;
-                                Theme.saveSettings();
-                                Theme.applyIdleSettings();
+                                win.idleLockMinutes = newValue;
+                                win.saveAndApplyIdle();
                             }
                         }
 
                         ToggleRow {
                             label: "Screen Off (DPMS)"
-                            checked: Theme.idleScreenOffEnabled
+                            checked: win.idleScreenOffEnabled
                             onToggled: {
-                                Theme.idleScreenOffEnabled = !Theme.idleScreenOffEnabled;
-                                Theme.saveSettings();
-                                Theme.applyIdleSettings();
+                                win.idleScreenOffEnabled = !win.idleScreenOffEnabled;
+                                win.saveAndApplyIdle();
                             }
                         }
 
                         MinutesRow {
                             label: "Screen off after"
-                            value: Theme.idleScreenOffMinutes
-                            enabledRow: Theme.idleScreenOffEnabled
+                            value: win.idleScreenOffMinutes
+                            enabledRow: win.idleScreenOffEnabled
                             onValueEdited: newValue => {
-                                Theme.idleScreenOffMinutes = newValue;
-                                Theme.saveSettings();
-                                Theme.applyIdleSettings();
+                                win.idleScreenOffMinutes = newValue;
+                                win.saveAndApplyIdle();
                             }
                         }
 
                         ToggleRow {
                             label: "Auto Suspend"
-                            checked: Theme.idleSuspendEnabled
+                            checked: win.idleSuspendEnabled
                             onToggled: {
-                                Theme.idleSuspendEnabled = !Theme.idleSuspendEnabled;
-                                Theme.saveSettings();
-                                Theme.applyIdleSettings();
+                                win.idleSuspendEnabled = !win.idleSuspendEnabled;
+                                win.saveAndApplyIdle();
                             }
                         }
 
                         MinutesRow {
                             label: "Suspend after"
-                            value: Theme.idleSuspendMinutes
-                            enabledRow: Theme.idleSuspendEnabled
+                            value: win.idleSuspendMinutes
+                            enabledRow: win.idleSuspendEnabled
                             onValueEdited: newValue => {
-                                Theme.idleSuspendMinutes = newValue;
-                                Theme.saveSettings();
-                                Theme.applyIdleSettings();
+                                win.idleSuspendMinutes = newValue;
+                                win.saveAndApplyIdle();
                             }
                         }
                     }
@@ -1016,7 +1101,10 @@ FloatingWindow {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Theme.resetSettings()
+                onClicked: {
+                    Theme.resetSettings();
+                    win.resetIdleSettings();
+                }
             }
         }
     }
