@@ -50,6 +50,7 @@ RECOMMENDED_PKGS=(
   xdg-utils    # provides xdg-open (plugin panel links)
   glib2        # provides gsettings
   libsixel     # provides img2sixel
+  geoclue      # geolocation service (geoclue.service)
 )
 
 OPTIONAL_PKGS=(
@@ -187,6 +188,9 @@ if [[ "$DRY_RUN" == true ]]; then
       echo "  # paru/yay ${PACMAN_FLAGS[*]} ${AUR_PKGS[*]}"
     fi
   fi
+  if [[ "$INCLUDE_RECOMMENDED" == true ]]; then
+    echo "  ${SUDO:+$SUDO }systemctl enable --now geoclue.service"
+  fi
   exit 0
 fi
 
@@ -235,6 +239,13 @@ if [[ "${#AUR_PKGS[@]}" -gt 0 ]]; then
   fi
 fi
 
+# Enable and start geoclue.service when recommended packages are included
+if [[ "$INCLUDE_RECOMMENDED" == true ]] && command -v systemctl >/dev/null 2>&1; then
+  echo ""
+  echo "==> Enabling and starting geoclue.service..."
+  ${SUDO} systemctl enable --now geoclue.service || echo "Warning: Could not enable/start geoclue.service. Run manually: sudo systemctl enable --now geoclue.service"
+fi
+
 echo ""
 echo "==> Done! All selected MinimalDots dependencies have been processed."
 echo ""
@@ -242,9 +253,10 @@ echo "Next steps:"
 echo "  1. Symlink the config directories into ~/.config/ (see section 5 in README.md)"
 echo "  2. Make sure scripts are executable:"
 echo "     chmod +x .config/minimaldots/scripts/*.sh .config/quickshell/minimaldots/plugins/muslimtify/scripts/*.sh"
-echo "  3. If using NetworkManager / Bluetooth, enable their services:"
+echo "  3. If using NetworkManager / Bluetooth / Geoclue, ensure their services are enabled:"
 echo "     sudo systemctl enable --now NetworkManager"
 echo "     sudo systemctl enable --now bluetooth"
+echo "     sudo systemctl enable --now geoclue.service"
 echo "  4. If using the Muslimtify plugin, enable its daemon:"
 echo "     muslimtify daemon install && muslimtify daemon status"
 echo "  5. Reload Hyprland & Quickshell:"

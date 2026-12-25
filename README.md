@@ -306,6 +306,7 @@ chmod +x ./install-deps.sh
 | `xdg-utils` (`xdg-open`) | Opening links from plugin panels |
 | `glib2` (`gsettings`) | GTK4/Libadwaita/Electron `color-scheme` sync |
 | `libsixel` (`img2sixel`) | Fallback image previews when not using Kitty |
+| `geoclue` (`geoclue.service`) | Geolocation service (enabled & started via `systemctl`) |
 
 </details>
 
@@ -359,13 +360,20 @@ chmod +x ./install-deps.sh
    systemctl --user disable --now hyprpaper.service
    ```
 
-6. **(Optional) Enable the Muslimtify daemon**:
+6. **Enable the Geoclue service** (recommended):
+
+   ```bash
+   sudo pacman -S --needed geoclue
+   sudo systemctl enable --now geoclue.service
+   ```
+
+7. **(Optional) Enable the Muslimtify daemon**:
 
    ```bash
    muslimtify daemon install && muslimtify daemon status
    ```
 
-7. **Reload Hyprland & Quickshell**:
+8. **Reload Hyprland & Quickshell**:
 
    ```bash
    hyprctl reload
