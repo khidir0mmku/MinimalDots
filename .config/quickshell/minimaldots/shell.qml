@@ -237,10 +237,48 @@ ShellRoot {
                         spacing: 6
 
                         Rectangle {
+                            id: notifHeaderDot
                             implicitWidth: Theme.isVertical ? 8 : 6
                             implicitHeight: Theme.isVertical ? 8 : 6
                             radius: Theme.isVertical ? 4 : 3
-                            color: notifCenter.urgency === 2 ? "#ff6b6b" : Theme.primary
+                            color: notifCenter.isCritical
+                                ? Theme.danger
+                                : (notifCenter.isLow ? Theme.muted : Theme.primary)
+                            property real pulseVal: 1.0
+                            opacity: (notifCenter.active && notifCenter.isCritical) ? pulseVal : 1.0
+
+                            SequentialAnimation {
+                                running: notifCenter.active && notifCenter.isCritical
+                                loops: Animation.Infinite
+                                onRunningChanged: if (!running) notifHeaderDot.pulseVal = 1.0
+
+                                NumberAnimation {
+                                    target: notifHeaderDot
+                                    property: "pulseVal"
+                                    to: 0.35
+                                    duration: 650
+                                    easing.type: Easing.InOutSine
+                                }
+                                NumberAnimation {
+                                    target: notifHeaderDot
+                                    property: "pulseVal"
+                                    to: 1.0
+                                    duration: 650
+                                    easing.type: Easing.InOutSine
+                                }
+                            }
+                        }
+
+                        Image {
+                            visible: !Theme.isVertical && notifCenter.resolvedAppIcon !== "" && status === Image.Ready
+                            source: notifCenter.resolvedAppIcon
+                            Layout.preferredWidth: 14
+                            Layout.preferredHeight: 14
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            smooth: true
+                            sourceSize.width: 28
+                            sourceSize.height: 28
                         }
 
                         Text {
@@ -251,15 +289,69 @@ ShellRoot {
                             font.pixelSize: Theme.fontSize - 1
                             font.bold: true
                             elide: Text.ElideRight
-                            Layout.maximumWidth: 240
+                            Layout.maximumWidth: 196
+                        }
+
+                        Rectangle {
+                            visible: !Theme.isVertical && notifCenter.queuedCount > 0
+                            implicitWidth: headerQueueText.implicitWidth + 8
+                            implicitHeight: 15
+                            radius: 7.5
+                            color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.2)
+
+                            Text {
+                                id: headerQueueText
+                                anchors.centerIn: parent
+                                text: "+" + notifCenter.queuedCount
+                                color: Theme.primary
+                                font.family: Theme.font
+                                font.pixelSize: 9
+                                font.bold: true
+                            }
                         }
                     }
 
                     MouseArea {
+                        id: notifHeaderArea
                         anchors.fill: parent
                         enabled: notifCenter.active
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: notifCenter.dismiss()
+
+                        property bool _trackedHover: false
+
+                        onContainsMouseChanged: {
+                            if (containsMouse && enabled && !_trackedHover) {
+                                _trackedHover = true;
+                                notifCenter.adjustHover(1);
+                            } else if ((!containsMouse || !enabled) && _trackedHover) {
+                                _trackedHover = false;
+                                notifCenter.adjustHover(-1);
+                            }
+                        }
+
+                        onEnabledChanged: {
+                            if (!enabled && _trackedHover) {
+                                _trackedHover = false;
+                                notifCenter.adjustHover(-1);
+                            }
+                        }
+
+                        Component.onDestruction: {
+                            if (_trackedHover) {
+                                _trackedHover = false;
+                                notifCenter.adjustHover(-1);
+                            }
+                        }
+
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                notifCenter.dismiss();
+                            } else {
+                                notifCenter.toggleExpanded();
+                            }
+                        }
                     }
                 }
 
@@ -762,7 +854,15 @@ ShellRoot {
             required property var modelData
             screen: modelData
             WlrLayershell.namespace: "quickshell"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: notifCenter.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
+            mask: Region {
+                x: Math.round(notifDrop.x + notifDrop.interactiveX)
+                y: Math.round(notifDrop.y + notifDrop.interactiveY)
+                width: Math.max(0, Math.round(notifDrop.interactiveWidth))
+                height: Math.max(0, Math.round(notifDrop.interactiveHeight))
+            }
 
             anchors {
                 top: Theme.barPosition === "top"
@@ -798,8 +898,8 @@ ShellRoot {
                 }
             }
 
-            implicitWidth: Theme.isVertical ? (notifDrop.maxSideWidth + 16) : 460
-            implicitHeight: Theme.isVertical ? (notifDrop.sideHeight + (notifDrop.filletSize * 2)) : (notifDrop.maxDropHeight + 2)
+            implicitWidth: Theme.isVertical ? notifDrop.maxWindowWidthV : notifDrop.maxWindowWidthH
+            implicitHeight: Theme.isVertical ? notifDrop.maxWindowHeightV : notifDrop.maxWindowHeightH
             color: "transparent"
             visible: notifDrop.shown && !notchWin.edgeSwitching
 
