@@ -42,6 +42,7 @@ RECOMMENDED_PKGS=(
   uwsm         # session launcher used in minimaldots.lua autostart
   grim         # screenshot capture
   slurp        # region selector for screenshots & screen recording
+  hyprpicker   # freeze screen during area screenshot selection
   satty        # screenshot annotation editor
   wf-recorder  # screen recorder
   pavucontrol

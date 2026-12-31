@@ -295,7 +295,7 @@ chmod +x ./install-deps.sh
 | `networkmanager` (`nmcli`) | Wi-Fi status & Fuzzel Wi-Fi Menu |
 | `bluez` & `bluez-utils` (`bluetoothctl`) | Bluetooth status & Fuzzel Bluetooth Menu |
 | `wl-clipboard` (`wl-paste`, `wl-copy`) & `cliphist` | Clipboard history & screenshot copy |
-| `grim`, `slurp`, `satty` | Screenshot capture, region selection, and annotation |
+| `grim`, `slurp`, `hyprpicker`, `satty` | Screenshot capture, region selection, screen freeze, and annotation |
 | `wf-recorder` | Screen recording toggle (optional audio) |
 | `hypridle` | Idle daemon (auto-lock & suspend) |
 | `hyprlock` | Screen locker (`SUPER + L` & Power Menu) |
@@ -459,7 +459,7 @@ minimaldots/
 - **Global Singleton (`Theme.qml`)**: Holds Matugen palette colors (`bg`, `surface`, `fg`, `muted`, `primary`, `danger`), shared surface styling (`barOpacity`, `barBgColor`, `hugThickness`, `hugRadius`), and layout/module settings synced with `settings.json` via `FileView`. Always mirror property/default changes into [`.config/matugen/templates/quickshell-theme.qml`](.config/matugen/templates/quickshell-theme.qml).
 - **Unified Quickshell Layers (`shell.qml`)**: `bar`, `hugWin` (`ScreenHug.qml`), and `notchWin` (`NotifNotch.qml`) share `WlrLayershell.namespace: "quickshell"` so Hyprland applies one consistent frosted-glass blur rule across all layers.
 - **Collision-Free Infinite Workspaces (`Workspaces.qml` + `shell.qml`)**: `startBar` calculates `centerStartEdge` against the active center obstacle (`centerCluster`, `notifHeader`, or `rightBar` implicit size to avoid QML binding loops), then clamps `Workspaces` to `maxWorkspacesExtent`. Overflowing pills scroll smoothly via `Flickable` + `WheelHandler`, auto-follow the active workspace, and show clickable edge arrows (`‹`/`›` or `▴`/`▾`).
-- **Screenshot Fuzzel Rule (`minimaldots.lua` + `screenshot.sh`)**: Both screenshot prompts use `--namespace fuzzel-screenshot` with a dedicated `no_anim = true` Hyprland layer rule. Before `grim` captures, `wait_fuzzel_closed` polls `hyprctl layers` (or `pgrep -x fuzzel`) until the layer is gone, then pauses `0.6s` to clear compositor blur frames.
+- **Screenshot Fuzzel & Freeze Rules (`minimaldots.lua` + `screenshot.sh`)**: Both screenshot prompts use `--namespace fuzzel-screenshot` with a dedicated `no_anim = true` Hyprland layer rule, alongside `no_anim = true` rules for `selection`, `hyprpicker`, and `wayfreeze`. Before capturing, `wait_fuzzel_closed` polls `hyprctl layers` (or `pgrep -x fuzzel`) until the menu layer is gone and pauses `0.6s` to clear compositor blur frames. During area selection, `screenshot.sh` freezes the screen via `wayfreeze` or `hyprpicker -r -z` (with automatic unfreeze cleanup and toggle-cancel safety, or `--no-freeze` / `SCREENSHOT_FREEZE=0` to disable).
 - **Matugen Pipeline (`.config/matugen/config.toml`)**: Regenerates outputs for Quickshell (`Theme.qml`), Fuzzel (`colors.ini`), Kitty (`colors.conf` + `post_hook = "pkill -USR1 kitty || true"`), Fish (`colors.fish`), Starship (`starship.toml`), Fastfetch (`config.jsonc`), and Hyprlock (`hyprlock-colors.conf`).
 - **Muslimtify Service (`plugins/muslimtify/Service.qml`)**: Resolves `muslimtify` from `PATH` with fallback to `~/.local/bin`, `~/.cargo/bin`, `/usr/local/bin`, and `/usr/bin`; coordinates probe `stdout`/`onExited`; and auto-retries every 30 seconds or on manual refresh if unavailable. The bar widget stays visible whenever `showMuslimtify` is ON, letting the panel report status if the CLI needs setup.
 - **Installer & Updater Safety**:
