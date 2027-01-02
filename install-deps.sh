@@ -46,12 +46,15 @@ RECOMMENDED_PKGS=(
   satty        # screenshot annotation editor
   wf-recorder  # screen recorder
   pavucontrol
-  nautilus
+  curl                      # downloads Fileman installer
   libnotify
-  xdg-utils    # provides xdg-open (plugin panel links)
-  glib2        # provides gsettings
-  libsixel     # provides img2sixel
-  geoclue      # geolocation service (geoclue.service)
+  xdg-utils                 # provides xdg-open, xdg-mime
+  glib2                     # provides gsettings
+  gsettings-desktop-schemas # GNOME/GTK desktop schemas for gsettings
+  fluent-icon-theme         # default icon theme (AUR)
+  bibata-cursor-theme-bin   # default cursor theme: Bibata-Modern-Ice (AUR)
+  libsixel                  # provides img2sixel
+  geoclue                   # geolocation service (geoclue.service)
 )
 
 OPTIONAL_PKGS=(
@@ -128,6 +131,7 @@ if ! command -v pacman >/dev/null 2>&1; then
   echo "  Required    : ${REQUIRED_PKGS[*]}"
   echo "  Recommended : ${RECOMMENDED_PKGS[*]}"
   echo "  Optional    : ${OPTIONAL_PKGS[*]}"
+  echo "  Fileman     : https://github.com/0znio/fileman (curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh)"
   exit 1
 fi
 
@@ -190,6 +194,14 @@ if [[ "$DRY_RUN" == true ]]; then
     fi
   fi
   if [[ "$INCLUDE_RECOMMENDED" == true ]]; then
+    if command -v fileman >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/fileman" ]]; then
+      echo "  # fileman is already installed"
+    elif [[ "$NON_INTERACTIVE" == true ]]; then
+      echo "  curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh -s -- --yes --no-portal"
+    else
+      echo "  curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh"
+    fi
+    echo "  xdg-mime default dev.fileman.Files.desktop inode/directory"
     echo "  ${SUDO:+$SUDO }systemctl enable --now geoclue.service"
   fi
   exit 0
@@ -240,6 +252,34 @@ if [[ "${#AUR_PKGS[@]}" -gt 0 ]]; then
   fi
 fi
 
+# Install Fileman and set default directory handler when recommended packages are included
+if [[ "$INCLUDE_RECOMMENDED" == true ]]; then
+  echo ""
+  if command -v fileman >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/fileman" ]]; then
+    echo "==> Fileman is already installed."
+  elif ! command -v curl >/dev/null 2>&1; then
+    echo "Warning: 'curl' was not found; skipping Fileman installation."
+    echo "Install manually: curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh"
+  else
+    echo "==> Installing Fileman (https://github.com/0znio/fileman)..."
+    if [[ "$NON_INTERACTIVE" == true ]]; then
+      curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh -s -- --yes --no-portal \
+        || echo "Warning: Fileman installation failed. Install manually: curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh"
+    else
+      curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh \
+        || echo "Warning: Fileman installation failed. Install manually: curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh"
+    fi
+  fi
+
+  if command -v xdg-mime >/dev/null 2>&1 && {
+    [[ -f "/usr/local/share/applications/dev.fileman.Files.desktop" ]] \
+      || [[ -f "/usr/share/applications/dev.fileman.Files.desktop" ]] \
+      || [[ -f "$HOME/.local/share/applications/dev.fileman.Files.desktop" ]]
+  }; then
+    xdg-mime default dev.fileman.Files.desktop inode/directory 2>/dev/null || true
+  fi
+fi
+
 # Enable and start geoclue.service when recommended packages are included
 if [[ "$INCLUDE_RECOMMENDED" == true ]] && command -v systemctl >/dev/null 2>&1; then
   echo ""
@@ -260,5 +300,7 @@ echo "     sudo systemctl enable --now bluetooth"
 echo "     sudo systemctl enable --now geoclue.service"
 echo "  4. If using the Muslimtify plugin, enable its daemon:"
 echo "     muslimtify daemon install && muslimtify daemon status"
-echo "  5. Reload Hyprland & Quickshell:"
+echo "  5. (Optional) Use Fileman for system Open/Save dialogs:"
+echo "     fileman-portal --enable"
+echo "  6. Reload Hyprland & Quickshell:"
 echo "     hyprctl reload && pkill -x qs; qs -p ~/.config/quickshell/minimaldots &"

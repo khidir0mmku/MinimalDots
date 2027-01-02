@@ -2,8 +2,28 @@
 -- MinimalDots Overrides (Hyprland 0.57.2 Lua)
 -- ==========================================
 
+-- 0. Environment variables (Cursor, Qt icon/theme sync, user local bin)
+local home = os.getenv("HOME") or ""
+if home ~= "" then
+  local local_bin = home .. "/.local/bin"
+  local cur_path = os.getenv("PATH") or ""
+  if not string.find(":" .. cur_path .. ":", ":" .. local_bin .. ":", 1, true) then
+    hl.env("PATH", local_bin .. ":" .. cur_path)
+  end
+end
+
+hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+if (os.getenv("QT_QPA_PLATFORMTHEME") or "") == "" then
+  hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
+end
+
 -- 1. Autostart Quickshell (MinimalDots bar), awww-daemon (wallpaper), & daemon dasar
 hl.on("hyprland.start", function()
+  hl.exec_cmd("bash " .. home .. "/.config/minimaldots/scripts/apply-appearance.sh --quiet")
   hl.exec_cmd("qs -p ~/.config/quickshell/minimaldots")
   hl.exec_cmd([[sh -c 'awww-daemon & sleep 0.5; wp=$(cat ~/.local/state/minimaldots/current-wallpaper 2>/dev/null); [ -f "$wp" ] && awww img "$wp" --transition-type none']])
   hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
@@ -13,11 +33,12 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("dbus-update-activation-environment --systemd --all")
 end)
 
--- 2. Keybinds (Fuzzel, Nautilus, Window, Toggle Bar)
+-- 2. Keybinds (Fuzzel, Fileman, Window, Toggle Bar)
 pcall(hl.unbind, "SUPER + A")
 hl.bind("SUPER + A", hl.dsp.exec_cmd("fuzzel"))
 hl.bind("SUPER + D", hl.dsp.exec_cmd("fuzzel"))
-hl.bind("SUPER + E", hl.dsp.exec_cmd("nautilus"))
+pcall(hl.unbind, "SUPER + E")
+hl.bind("SUPER + E", hl.dsp.exec_cmd("fileman"))
 pcall(hl.unbind, "SUPER + T")
 hl.bind("SUPER + T", hl.dsp.exec_cmd("kitty"))
 pcall(hl.unbind, "SUPER + Q")

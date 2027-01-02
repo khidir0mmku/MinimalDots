@@ -147,6 +147,7 @@ if [[ "$DRY_RUN" == true ]]; then
   if [[ "$(basename "$PARENT_DIR")" == "dots" ]]; then
     echo "  [DRY]  Would write $PARENT_DIR/README.md"
   fi
+  echo "  [DRY]  Would apply default appearance (Fluent icons, Bibata-Modern-Ice cursor, Fileman MIME default)"
   exit 0
 fi
 
@@ -181,6 +182,16 @@ chmod +x "$REPO_DIR/install.sh" "$REPO_DIR/update.sh" "$REPO_DIR/install-deps.sh
 chmod +x "$REPO_DIR/.config/minimaldots/scripts/"*.sh 2>/dev/null || true
 chmod +x "$REPO_DIR/.config/quickshell/minimaldots/plugins/muslimtify/scripts/"*.sh 2>/dev/null || true
 echo "  [OK]   Scripts are executable."
+
+echo ""
+echo "==> Applying default appearance (Fluent icons, Bibata-Modern-Ice cursor)..."
+if [[ -f "$REPO_DIR/.config/minimaldots/scripts/apply-appearance.sh" ]]; then
+  if [[ "$LINKS_ONLY" == true ]]; then
+    bash "$REPO_DIR/.config/minimaldots/scripts/apply-appearance.sh"
+  else
+    bash "$REPO_DIR/.config/minimaldots/scripts/apply-appearance.sh" --init
+  fi
+fi
 
 if [[ "$LINKS_ONLY" == true ]]; then
   exit 0

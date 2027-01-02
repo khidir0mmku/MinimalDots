@@ -12,6 +12,7 @@ set -euo pipefail
 #   theme-mode.sh                       -> interactive terminal menu
 # ==========================================================
 
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd -P)"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/minimaldots"
 MODE_FILE="$STATE_DIR/theme-mode"
 WALL_FILE="$STATE_DIR/current-wallpaper"
@@ -159,6 +160,11 @@ fi
 update_gtk_ini "$HOME/.config/gtk-3.0/settings.ini" "$PREFER_DARK"
 update_gtk_ini "$HOME/.config/gtk-4.0/settings.ini" "$PREFER_DARK"
 echo "  [OK] GTK3 & GTK4 settings.ini updated (prefer-dark=$PREFER_DARK)"
+
+# 3b. Sync icon theme (Fluent-dark / Fluent) & cursor theme (Bibata-Modern-Ice)
+if [[ -f "$SCRIPT_DIR/apply-appearance.sh" ]]; then
+  bash "$SCRIPT_DIR/apply-appearance.sh" --mode "$MODE"
+fi
 
 # 4. Re-generate Matugen theme + reload Quickshell (unless --no-matugen)
 if [[ "$NO_MATUGEN" -eq 0 && -f "$WALL_FILE" ]] && command -v matugen >/dev/null 2>&1; then

@@ -111,7 +111,7 @@ Every 30 minutes, the bar checks `origin/main` for new commits. When updates are
 | :--- | :--- |
 | `SUPER + A` / `SUPER + D` | Open app launcher (**Fuzzel**) |
 | `SUPER + T` | Open terminal (**Kitty**) |
-| `SUPER + E` | Open file manager (**Nautilus**) |
+| `SUPER + E` | Open file manager (**Fileman**) |
 | `SUPER + Q` | Close active window |
 | `SUPER + W` | Toggle floating mode (auto-sized & centered) |
 | `SUPER + Left Click (drag)` | Move window |
@@ -176,10 +176,11 @@ Every 30 minutes, the bar checks `origin/main` for new commits. When updates are
 | :--- | :--- | :--- |
 | **Quickshell (`minimaldots`)** | `.config/quickshell/minimaldots/` | Bar, scrollable infinite workspaces, Settings GUI, About window, notification notch, Screen Hug overlay |
 | **Muslimtify Plugin** | `.config/quickshell/minimaldots/plugins/muslimtify/` | Prayer times widget, panel, countdown, and settings UI |
-| **Hyprland, Hyprlock & Hypridle** | `.config/hypr/` | Autostart, keybinds, window/blur/layer rules, lock screen, and idle suspend/lock |
+| **Hyprland, Hyprlock & Hypridle** | `.config/hypr/` | Autostart, keybinds, window/blur/layer rules, `Bibata-Modern-Ice` cursor env vars, lock screen, and idle suspend/lock |
+| **GTK 3 / GTK 4** | `.config/gtk-3.0/`, `.config/gtk-4.0/` | Default `Fluent` icon theme, `Bibata-Modern-Ice` cursor, and dark/light preference |
 | **Matugen & Templates** | `.config/matugen/` | Wallpaper-matched color palettes for themed apps |
-| **MinimalDots Scripts** | `.config/minimaldots/scripts/` | Menus, notifications, power profiles, screenshots, recording, wallpaper picker, theme switcher, Wi-Fi, Bluetooth, audio, brightness, and workspace jump |
-| **Fuzzel** | `.config/fuzzel/` | App launcher & `dmenu` styled with Matugen colors |
+| **MinimalDots Scripts** | `.config/minimaldots/scripts/` | Menus, notifications, power profiles, screenshots, recording, wallpaper picker, theme switcher, appearance sync, Wi-Fi, Bluetooth, audio, brightness, and workspace jump |
+| **Fuzzel** | `.config/fuzzel/` | App launcher & `dmenu` styled with Matugen colors and `Fluent` app icons |
 | **Kitty** | `.config/kitty/` | Terminal (`shell fish`) with frosted blur and Matugen colors |
 | **Fish** | `.config/fish/` | Interactive shell with Matugen colors and Starship prompt |
 | **Starship** | `.config/starship.toml` | Minimal prompt with Nerd Font icons and Matugen palette |
@@ -301,10 +302,14 @@ chmod +x ./install-deps.sh
 | `hyprlock` | Screen locker (`SUPER + L` & Power Menu) |
 | `uwsm` | Session app launcher used by autostart |
 | `pavucontrol` | Volume control mixer |
-| `nautilus` | File manager (`SUPER + E` and **Open Config**) |
+| `fileman` ([0znio/fileman](https://github.com/0znio/fileman)) | Default GTK4 file manager (`SUPER + E`, **Open Config**, `inode/directory`; installed via upstream `install.sh` by `install-deps.sh`) |
+| `curl` | Downloads the Fileman installer |
 | `libnotify` (`notify-send`) | Desktop notifications & low-battery warning |
-| `xdg-utils` (`xdg-open`) | Opening links from plugin panels |
-| `glib2` (`gsettings`) | GTK4/Libadwaita/Electron `color-scheme` sync |
+| `xdg-utils` (`xdg-open`, `xdg-mime`) | Opening links from plugin panels and setting default MIME handlers |
+| `glib2` (`gsettings`) | GTK4/Libadwaita/Electron `color-scheme`, icon theme, and cursor theme sync |
+| `gsettings-desktop-schemas` | GNOME/GTK desktop interface schemas used by `gsettings` |
+| `fluent-icon-theme` (AUR) | Default icon theme (`Fluent-dark` in dark mode, `Fluent` in light mode) |
+| `bibata-cursor-theme-bin` (AUR) | Default cursor theme (`Bibata-Modern-Ice`, size `24`) |
 | `libsixel` (`img2sixel`) | Fallback image previews when not using Kitty |
 | `geoclue` (`geoclue.service`) | Geolocation service (enabled & started via `systemctl`) |
 
@@ -401,6 +406,8 @@ minimaldots/
     ├── fastfetch/config.jsonc
     ├── fish/{colors.fish,config.fish}
     ├── fuzzel/{colors.ini,fuzzel.ini}
+    ├── gtk-3.0/settings.ini
+    ├── gtk-4.0/settings.ini
     ├── hypr/{hyprland.lua,hypridle.conf,hyprlock.conf,hyprlock-colors.conf,minimaldots.lua}
     ├── kitty/{colors.conf,kitty.conf}
     ├── matugen/
@@ -415,6 +422,7 @@ minimaldots/
     │       ├── quickshell-theme.qml
     │       └── starship.toml
     ├── minimaldots/scripts/
+    │   ├── apply-appearance.sh
     │   ├── battery-status.sh
     │   ├── bluetooth-menu.sh
     │   ├── brightness.sh
@@ -462,9 +470,10 @@ minimaldots/
 - **Screenshot Fuzzel & Freeze Rules (`minimaldots.lua` + `screenshot.sh`)**: Both screenshot prompts use `--namespace fuzzel-screenshot` with a dedicated `no_anim = true` Hyprland layer rule, alongside `no_anim = true` rules for `selection`, `hyprpicker`, and `wayfreeze`. Before capturing, `wait_fuzzel_closed` polls `hyprctl layers` (or `pgrep -x fuzzel`) until the menu layer is gone and pauses `0.6s` to clear compositor blur frames. During area selection, `screenshot.sh` freezes the screen via `wayfreeze` or `hyprpicker -r -z` (with automatic unfreeze cleanup and toggle-cancel safety, or `--no-freeze` / `SCREENSHOT_FREEZE=0` to disable).
 - **Matugen Pipeline (`.config/matugen/config.toml`)**: Regenerates outputs for Quickshell (`Theme.qml`), Fuzzel (`colors.ini`), Kitty (`colors.conf` + `post_hook = "pkill -USR1 kitty || true"`), Fish (`colors.fish`), Starship (`starship.toml`), Fastfetch (`config.jsonc`), and Hyprlock (`hyprlock-colors.conf`).
 - **Muslimtify Service (`plugins/muslimtify/Service.qml`)**: Resolves `muslimtify` from `PATH` with fallback to `~/.local/bin`, `~/.cargo/bin`, `/usr/local/bin`, and `/usr/bin`; coordinates probe `stdout`/`onExited`; and auto-retries every 30 seconds or on manual refresh if unavailable. The bar widget stays visible whenever `showMuslimtify` is ON, letting the panel report status if the CLI needs setup.
+- **Appearance & File Manager Sync (`apply-appearance.sh` + `theme-mode.sh`)**: Keeps `Fluent-dark` (dark mode) / `Fluent` (light mode) icons and `Bibata-Modern-Ice` (24px) cursor synchronized across GTK 3/4, existing `qt5ct`/`qt6ct` configs, XCursor default fallback (`index.theme`), `gsettings`, and Hyprland (`hyprctl setcursor`), while Hyprland sets `XCURSOR_*`, `HYPRCURSOR_*`, `QT_QPA_PLATFORMTHEME=gtk3`, and Fuzzel sets `icon-theme=Fluent-dark`. On startup/install it also ensures `dev.fileman.Files.desktop` is the default `inode/directory` handler (when unset, migrating from Nautilus, or passed `--init`).
 - **Installer & Updater Safety**:
-  - `install.sh` resolves its own path dynamically (`BASH_SOURCE[0]`), removes legacy manual symlinks and old Stow links first, backs up conflicting non-repo files to `*.bak`, deploys with `stow --restow`, writes a protective `README.md` in `dots/`, and marks scripts executable.
-  - `update.sh` backs up runtime user files (`settings.json`, `Theme.qml`, and Matugen-generated colors), auto-stashes local changes before `git pull --ff-only`, restores user files afterward, refreshes Stow links, and restarts Quickshell and Hypridle cleanly.
+  - `install.sh` resolves its own path dynamically (`BASH_SOURCE[0]`), removes legacy manual symlinks and old Stow links first, backs up conflicting non-repo files to `*.bak`, deploys with `stow --restow`, writes a protective `README.md` in `dots/`, marks scripts executable, and runs `apply-appearance.sh`.
+  - `update.sh` backs up runtime user files (`settings.json`, `Theme.qml`, GTK `settings.ini`, and Matugen-generated colors), auto-stashes local changes before `git pull --ff-only`, restores user files afterward, refreshes Stow links, and restarts Quickshell and Hypridle cleanly.
 
 ---
 
@@ -490,6 +499,9 @@ minimaldots/
 
 ### Credits
 
+- **[Fileman](https://github.com/0znio/fileman)** — Default GTK4 file manager written in Rust.
+- **[Fluent Icon Theme](https://github.com/vinceliuice/Fluent-icon-theme)** — Default icon theme (`Fluent-dark` / `Fluent`).
+- **[Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor)** — Default cursor theme (`Bibata-Modern-Ice`).
 - **[Muslimtify](https://github.com/muslimtify-org/muslimtify-hyprsimple)** — Prayer times plugin bundled inside `.config/quickshell/minimaldots/plugins/muslimtify/` (kept under its own [LICENSE](.config/quickshell/minimaldots/plugins/muslimtify/LICENSE)).
 - **Music (Showcase Video):** `Lukrembo - Onion`
 

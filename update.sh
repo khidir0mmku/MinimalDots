@@ -22,6 +22,8 @@ USER_FILES=(
   ".config/fastfetch/config.jsonc"
   ".config/hypr/hyprlock-colors.conf"
   ".config/hypr/hypridle.conf"
+  ".config/gtk-3.0/settings.ini"
+  ".config/gtk-4.0/settings.ini"
 )
 
 BACKUP_DIR="$(mktemp -d)"

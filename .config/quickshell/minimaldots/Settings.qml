@@ -971,7 +971,7 @@ FloatingWindow {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: Quickshell.execDetached(["nautilus", Quickshell.env("HOME") + "/.config"])
+                                    onClicked: Quickshell.execDetached(["fileman", Quickshell.env("HOME") + "/.config"])
                                 }
                             }
 

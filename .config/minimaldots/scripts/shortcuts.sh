@@ -10,7 +10,7 @@ fi
 SHORTCUTS=(
   "SUPER + A / D             │ Open app launcher (Fuzzel)"
   "SUPER + T                 │ Open terminal (Kitty)"
-  "SUPER + E                 │ Open file manager (Nautilus)"
+  "SUPER + E                 │ Open file manager (Fileman)"
   "SUPER + Q                 │ Close active window"
   "SUPER + W                 │ Toggle floating mode (auto-sized & centered)"
   "SUPER + Left Click (drag) │ Move active window"
