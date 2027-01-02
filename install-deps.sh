@@ -6,6 +6,8 @@ set -euo pipefail
 # Matches the "4. Dependencies" section in README.md
 # ==============================================================================
 
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+
 REQUIRED_PKGS=(
   hyprland
   quickshell
@@ -46,11 +48,12 @@ RECOMMENDED_PKGS=(
   satty        # screenshot annotation editor
   wf-recorder  # screen recorder
   pavucontrol
-  curl                      # downloads Fileman installer
+  curl                      # downloads Fileman & theme installers
   libnotify
   xdg-utils                 # provides xdg-open, xdg-mime
   glib2                     # provides gsettings
   gsettings-desktop-schemas # GNOME/GTK desktop schemas for gsettings
+  dconf                     # persistent GSettings backend for GTK4/Fileman/xdg-desktop-portal-gtk
   fluent-icon-theme         # default icon theme (AUR)
   bibata-cursor-theme-bin   # default cursor theme: Bibata-Modern-Ice (AUR)
   libsixel                  # provides img2sixel
@@ -201,6 +204,7 @@ if [[ "$DRY_RUN" == true ]]; then
     else
       echo "  curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh"
     fi
+    echo "  bash $REPO_DIR/.config/minimaldots/scripts/install-themes.sh"
     echo "  xdg-mime default dev.fileman.Files.desktop inode/directory"
     echo "  ${SUDO:+$SUDO }systemctl enable --now geoclue.service"
   fi
@@ -247,12 +251,13 @@ if [[ "${#AUR_PKGS[@]}" -gt 0 ]]; then
       echo "Run as a regular user: $AUR_HELPER ${PACMAN_FLAGS[*]} ${AUR_PKGS[*]}"
     else
       echo "==> Installing AUR packages using $AUR_HELPER..."
-      "$AUR_HELPER" "${PACMAN_FLAGS[@]}" "${AUR_PKGS[@]}"
+      "$AUR_HELPER" "${PACMAN_FLAGS[@]}" "${AUR_PKGS[@]}" \
+        || echo "Warning: Some AUR packages failed to install; continuing..."
     fi
   fi
 fi
 
-# Install Fileman and set default directory handler when recommended packages are included
+# Install Fileman, ensure Fluent/Bibata themes, and set default directory handler
 if [[ "$INCLUDE_RECOMMENDED" == true ]]; then
   echo ""
   if command -v fileman >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/fileman" ]]; then
@@ -269,6 +274,13 @@ if [[ "$INCLUDE_RECOMMENDED" == true ]]; then
       curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh \
         || echo "Warning: Fileman installation failed. Install manually: curl -fsSL https://raw.githubusercontent.com/0znio/fileman/main/install.sh | sh"
     fi
+  fi
+
+  if [[ -f "$REPO_DIR/.config/minimaldots/scripts/install-themes.sh" ]]; then
+    echo ""
+    echo "==> Ensuring Fluent icons (blue folders) & Bibata-Modern-Ice cursor (XCursor + Hyprcursor)..."
+    bash "$REPO_DIR/.config/minimaldots/scripts/install-themes.sh" \
+      || echo "Warning: Theme installation incomplete. Retry later: bash $REPO_DIR/.config/minimaldots/scripts/install-themes.sh"
   fi
 
   if command -v xdg-mime >/dev/null 2>&1 && {

@@ -4,6 +4,55 @@
 
 -- 0. Environment variables (Cursor, Qt icon/theme sync, user local bin)
 local home = os.getenv("HOME") or ""
+local xdg_data_home = os.getenv("XDG_DATA_HOME") or (home ~= "" and (home .. "/.local/share") or "")
+
+local function file_exists(path)
+  if not (io and io.open) or not path or path == "" then
+    return false
+  end
+  local f = io.open(path, "r")
+  if f then
+    f:close()
+    return true
+  end
+  return false
+end
+
+local cursor_dirs = {}
+local function add_cursor_dir(dir)
+  if not dir or dir == "" then return end
+  for _, existing in ipairs(cursor_dirs) do
+    if existing == dir then return end
+  end
+  table.insert(cursor_dirs, dir)
+end
+
+if xdg_data_home ~= "" then add_cursor_dir(xdg_data_home .. "/icons") end
+if home ~= "" then
+  add_cursor_dir(home .. "/.local/share/icons")
+  add_cursor_dir(home .. "/.icons")
+end
+add_cursor_dir("/usr/share/icons")
+
+local function has_xcursor(theme)
+  for _, root in ipairs(cursor_dirs) do
+    local base = root .. "/" .. theme .. "/cursors/"
+    if file_exists(base .. "left_ptr") or file_exists(base .. "default") then
+      return true
+    end
+  end
+  return false
+end
+
+local function has_hyprcursor(theme)
+  for _, root in ipairs(cursor_dirs) do
+    if file_exists(root .. "/" .. theme .. "/manifest.hl") then
+      return true
+    end
+  end
+  return false
+end
+
 if home ~= "" then
   local local_bin = home .. "/.local/bin"
   local cur_path = os.getenv("PATH") or ""
@@ -12,10 +61,36 @@ if home ~= "" then
   end
 end
 
-hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("HYPRCURSOR_SIZE", "24")
+-- Build XCURSOR_PATH including XDG user icon dir and legacy ~/.icons
+local xcursor_parts = {}
+local function add_xcursor_path(dir)
+  if not dir or dir == "" then return end
+  for _, existing in ipairs(xcursor_parts) do
+    if existing == dir then return end
+  end
+  table.insert(xcursor_parts, dir)
+end
+for _, d in ipairs(cursor_dirs) do
+  add_xcursor_path(d)
+end
+add_xcursor_path("/usr/share/pixmaps")
+local existing_xcursor_path = os.getenv("XCURSOR_PATH") or ""
+if existing_xcursor_path ~= "" then
+  for entry in string.gmatch(existing_xcursor_path, "[^:]+") do
+    add_xcursor_path(entry)
+  end
+end
+hl.env("XCURSOR_PATH", table.concat(xcursor_parts, ":"))
+
+local cursor_theme = "Bibata-Modern-Ice"
+if has_xcursor(cursor_theme) then
+  hl.env("XCURSOR_THEME", cursor_theme)
+  hl.env("XCURSOR_SIZE", "24")
+end
+if has_hyprcursor(cursor_theme) then
+  hl.env("HYPRCURSOR_THEME", cursor_theme)
+  hl.env("HYPRCURSOR_SIZE", "24")
+end
 
 if (os.getenv("QT_QPA_PLATFORMTHEME") or "") == "" then
   hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
@@ -23,14 +98,12 @@ end
 
 -- 1. Autostart Quickshell (MinimalDots bar), awww-daemon (wallpaper), & daemon dasar
 hl.on("hyprland.start", function()
-  hl.exec_cmd("bash " .. home .. "/.config/minimaldots/scripts/apply-appearance.sh --quiet")
+  hl.exec_cmd([[sh -c 'systemctl --user import-environment $(env | cut -d= -f1) 2>/dev/null || true; dbus-update-activation-environment --systemd --all 2>/dev/null || true; bash "$HOME/.config/minimaldots/scripts/apply-appearance.sh" --quiet']])
   hl.exec_cmd("qs -p ~/.config/quickshell/minimaldots")
   hl.exec_cmd([[sh -c 'awww-daemon & sleep 0.5; wp=$(cat ~/.local/state/minimaldots/current-wallpaper 2>/dev/null); [ -f "$wp" ] && awww img "$wp" --transition-type none']])
   hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
   hl.exec_cmd("uwsm app -- wl-paste --type image --watch cliphist store")
   hl.exec_cmd("uwsm app -- hypridle")
-  hl.exec_cmd([[sh -c 'systemctl --user import-environment $(env | cut -d= -f1)']])
-  hl.exec_cmd("dbus-update-activation-environment --systemd --all")
 end)
 
 -- 2. Keybinds (Fuzzel, Fileman, Window, Toggle Bar)

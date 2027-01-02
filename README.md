@@ -308,8 +308,9 @@ chmod +x ./install-deps.sh
 | `xdg-utils` (`xdg-open`, `xdg-mime`) | Opening links from plugin panels and setting default MIME handlers |
 | `glib2` (`gsettings`) | GTK4/Libadwaita/Electron `color-scheme`, icon theme, and cursor theme sync |
 | `gsettings-desktop-schemas` | GNOME/GTK desktop interface schemas used by `gsettings` |
-| `fluent-icon-theme` (AUR) | Default icon theme (`Fluent-dark` in dark mode, `Fluent` in light mode) |
-| `bibata-cursor-theme-bin` (AUR) | Default cursor theme (`Bibata-Modern-Ice`, size `24`) |
+| `dconf` | Persistent GSettings backend required for GTK4/Fileman/`xdg-desktop-portal-gtk` icon & cursor sync |
+| `fluent-icon-theme` (AUR) | Default icon theme (`Fluent-dark` in dark mode, `Fluent` in light mode; auto-installed via `install-themes.sh` if missing) |
+| `bibata-cursor-theme-bin` (AUR) | Default cursor theme (`Bibata-Modern-Ice`, size `24`; XCursor + native Hyprcursor auto-installed via `install-themes.sh`) |
 | `libsixel` (`img2sixel`) | Fallback image previews when not using Kitty |
 | `geoclue` (`geoclue.service`) | Geolocation service (enabled & started via `systemctl`) |
 
@@ -427,6 +428,7 @@ minimaldots/
     │   ├── bluetooth-menu.sh
     │   ├── brightness.sh
     │   ├── clipboard.sh
+    │   ├── install-themes.sh
     │   ├── menu.sh
     │   ├── notifications.sh
     │   ├── power-menu.sh
@@ -470,7 +472,7 @@ minimaldots/
 - **Screenshot Fuzzel & Freeze Rules (`minimaldots.lua` + `screenshot.sh`)**: Both screenshot prompts use `--namespace fuzzel-screenshot` with a dedicated `no_anim = true` Hyprland layer rule, alongside `no_anim = true` rules for `selection`, `hyprpicker`, and `wayfreeze`. Before capturing, `wait_fuzzel_closed` polls `hyprctl layers` (or `pgrep -x fuzzel`) until the menu layer is gone and pauses `0.6s` to clear compositor blur frames. During area selection, `screenshot.sh` freezes the screen via `wayfreeze` or `hyprpicker -r -z` (with automatic unfreeze cleanup and toggle-cancel safety, or `--no-freeze` / `SCREENSHOT_FREEZE=0` to disable).
 - **Matugen Pipeline (`.config/matugen/config.toml`)**: Regenerates outputs for Quickshell (`Theme.qml`), Fuzzel (`colors.ini`), Kitty (`colors.conf` + `post_hook = "pkill -USR1 kitty || true"`), Fish (`colors.fish`), Starship (`starship.toml`), Fastfetch (`config.jsonc`), and Hyprlock (`hyprlock-colors.conf`).
 - **Muslimtify Service (`plugins/muslimtify/Service.qml`)**: Resolves `muslimtify` from `PATH` with fallback to `~/.local/bin`, `~/.cargo/bin`, `/usr/local/bin`, and `/usr/bin`; coordinates probe `stdout`/`onExited`; and auto-retries every 30 seconds or on manual refresh if unavailable. The bar widget stays visible whenever `showMuslimtify` is ON, letting the panel report status if the CLI needs setup.
-- **Appearance & File Manager Sync (`apply-appearance.sh` + `theme-mode.sh`)**: Keeps `Fluent-dark` (dark mode) / `Fluent` (light mode) icons and `Bibata-Modern-Ice` (24px) cursor synchronized across GTK 3/4, existing `qt5ct`/`qt6ct` configs, XCursor default fallback (`index.theme`), `gsettings`, and Hyprland (`hyprctl setcursor`), while Hyprland sets `XCURSOR_*`, `HYPRCURSOR_*`, `QT_QPA_PLATFORMTHEME=gtk3`, and Fuzzel sets `icon-theme=Fluent-dark`. On startup/install it also ensures `dev.fileman.Files.desktop` is the default `inode/directory` handler (when unset, migrating from Nautilus, or passed `--init`).
+- **Appearance & File Manager Sync (`install-themes.sh` + `apply-appearance.sh` + `theme-mode.sh`)**: `install-themes.sh` auto-installs (zero-root, idempotent) the standard blue-folder **Fluent** icon theme (`Fluent`, `Fluent-light`, `Fluent-dark`) and dual **XCursor + native Hyprcursor** `Bibata-Modern-Ice` cursor theme during `install.sh`, `update.sh`, and `install-deps.sh`. `apply-appearance.sh` syncs `Fluent-dark`/`Fluent` and `Bibata-Modern-Ice` (24px) across GTK 3/4, existing `qt5ct`/`qt6ct` configs, XCursor default fallback (`index.theme`), `~/.config/environment.d/90-minimaldots-cursor.conf` (for UWSM/systemd login), `gsettings`/`dconf`, and Hyprland (`hyprctl setcursor`), while guarding `hyprctl setcursor` and `default/index.theme` so missing cursor themes never trigger a fallback to the Hyprland logo cursor. Hyprland exports `XCURSOR_PATH`, guarded `XCURSOR_*`/`HYPRCURSOR_*`, and `QT_QPA_PLATFORMTHEME=gtk3`, and Fuzzel sets `icon-theme=Fluent-dark`. On startup/install it also ensures `dev.fileman.Files.desktop` is the default `inode/directory` handler (when unset, migrating from Nautilus, or passed `--init`).
 - **Installer & Updater Safety**:
   - `install.sh` resolves its own path dynamically (`BASH_SOURCE[0]`), removes legacy manual symlinks and old Stow links first, backs up conflicting non-repo files to `*.bak`, deploys with `stow --restow`, writes a protective `README.md` in `dots/`, marks scripts executable, and runs `apply-appearance.sh`.
   - `update.sh` backs up runtime user files (`settings.json`, `Theme.qml`, GTK `settings.ini`, and Matugen-generated colors), auto-stashes local changes before `git pull --ff-only`, restores user files afterward, refreshes Stow links, and restarts Quickshell and Hypridle cleanly.

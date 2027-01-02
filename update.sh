@@ -131,6 +131,10 @@ if command -v hyprctl >/dev/null 2>&1; then
   hyprctl reload >/dev/null 2>&1 && echo "  [OK]   Hyprland reloaded." || echo "  [SKIP] Hyprland reload skipped."
 fi
 
+if [[ -f "$REPO_DIR/.config/minimaldots/scripts/apply-appearance.sh" ]]; then
+  bash "$REPO_DIR/.config/minimaldots/scripts/apply-appearance.sh" --quiet || true
+fi
+
 if command -v qs >/dev/null 2>&1; then
   pkill -x qs >/dev/null 2>&1 || true
   sleep 0.2
@@ -144,6 +148,13 @@ if command -v hypridle >/dev/null 2>&1 && command -v uwsm >/dev/null 2>&1; then
   nohup setsid uwsm app -- hypridle </dev/null >/dev/null 2>&1 &
   disown || true
   echo "  [OK]   Hypridle restarted."
+fi
+
+if ! command -v dconf >/dev/null 2>&1; then
+  echo "  [NOTE] 'dconf' is not installed — GTK4/Fileman/portal icon & cursor sync needs it: sudo pacman -S --needed dconf"
+fi
+if ! command -v fileman >/dev/null 2>&1 && [[ ! -x "$HOME/.local/bin/fileman" ]]; then
+  echo "  [NOTE] 'fileman' is not installed yet — run ./install-deps.sh to install it."
 fi
 
 echo ""

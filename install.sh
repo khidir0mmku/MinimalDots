@@ -147,7 +147,8 @@ if [[ "$DRY_RUN" == true ]]; then
   if [[ "$(basename "$PARENT_DIR")" == "dots" ]]; then
     echo "  [DRY]  Would write $PARENT_DIR/README.md"
   fi
-  echo "  [DRY]  Would apply default appearance (Fluent icons, Bibata-Modern-Ice cursor, Fileman MIME default)"
+  echo "  [DRY]  Would ensure Fluent icons (blue folders) & Bibata-Modern-Ice cursor (XCursor + Hyprcursor) via install-themes.sh"
+  echo "  [DRY]  Would apply default appearance (Fluent icons, Bibata-Modern-Ice cursor, environment.d, Fileman MIME default)"
   exit 0
 fi
 
@@ -182,6 +183,13 @@ chmod +x "$REPO_DIR/install.sh" "$REPO_DIR/update.sh" "$REPO_DIR/install-deps.sh
 chmod +x "$REPO_DIR/.config/minimaldots/scripts/"*.sh 2>/dev/null || true
 chmod +x "$REPO_DIR/.config/quickshell/minimaldots/plugins/muslimtify/scripts/"*.sh 2>/dev/null || true
 echo "  [OK]   Scripts are executable."
+
+echo ""
+echo "==> Ensuring Fluent icons & Bibata-Modern-Ice cursor (XCursor + Hyprcursor)..."
+if [[ -f "$REPO_DIR/.config/minimaldots/scripts/install-themes.sh" ]]; then
+  bash "$REPO_DIR/.config/minimaldots/scripts/install-themes.sh" \
+    || echo "  [WARN] Theme download/setup incomplete; continuing."
+fi
 
 echo ""
 echo "==> Applying default appearance (Fluent icons, Bibata-Modern-Ice cursor)..."
